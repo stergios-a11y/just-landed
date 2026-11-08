@@ -65,13 +65,35 @@ function json(o){
   });
 }
 
+const HOST = "justlanded.gr";
+
 export default {
   async fetch(request, env){
+    const url = new URL(request.url);
+    // One canonical host: www., workers.dev and http all 301 to https://justlanded.gr
+    if (url.hostname !== HOST || url.protocol === "http:") {
+      if (url.hostname === "www." + HOST || url.hostname.endsWith(".workers.dev") || url.hostname === HOST) {
+        url.hostname = HOST; url.protocol = "https:"; url.port = "";
+        return Response.redirect(url.toString(), 301);
+      }
+    }
     try {
-      const url = new URL(request.url);
       if (url.pathname === "/api/airport") return json(await airport());
       if (url.pathname === "/api/stop") { const st = url.searchParams.get("s") || ""; if (/^\d{1,7}$/.test(st)) return json(await stopArrivals(st)); }
     } catch (e) {}
+    // Our canonical URLs end in .html, but Cloudflare's default html_handling 307-redirects
+    // /x.html → /x. Serve /x.html with 200 instead, and 301 the clean /x form to /x.html.
+    const p = url.pathname;
+    if (/\/index\.html$/.test(p)) { url.pathname = p.slice(0, -10); return Response.redirect(url.toString(), 301); }
+    if (p.endsWith(".html")) {
+      const u2 = new URL(url); u2.pathname = p.slice(0, -5);
+      const r = await env.ASSETS.fetch(new Request(u2, request));
+      if (r.status === 200) return r;
+    } else if (p !== "/" && !p.endsWith("/") && !p.split("/").pop().includes(".")) {
+      const u2 = new URL(url); u2.pathname = p + ".html";
+      const probe = await env.ASSETS.fetch(new Request(new URL(p, url), request));
+      if (probe.status === 200) return Response.redirect(u2.toString(), 301);
+    }
     return env.ASSETS.fetch(request);
   }
 };
