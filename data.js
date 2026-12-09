@@ -1166,6 +1166,7 @@ function initReverse(code){ if(!RV_ARRIVE) RV_ARRIVE=rvDefaultArrive(); ensureAr
 const GEO_AIRPORT=["ΑΕΡΟΔΡΟΜΙΟ","AIRPORT",37.9369,23.9447];
 /* Real route geometry, airport → city (built Dec 2026 by a one-off script, not at runtime):
    buses X95/X96/X93 = official OASA static GTFS shapes + stop patterns (data.gov.gr, feed of 18 Nov 2026; X93 = temporary works routing);
+   map draws lines side by side with leaflet.polylineoffset (MIT, vendor/leaflet/).
    metro M1/M2/M3 + suburban rail = track geometry © OpenStreetMap contributors (ODbL), via github.com/angelospk/staseis-rt (MIT);
    rail: the OSM corridor's SKA spur + Ano Liosia loop removed (airport trains run straight through). Stop markers are snapped onto the line.
    Each key: {line, pts:[[lat,lng]…] simplified to ~6 m, stops:[[EL,EN,lat,lng,fraction-of-distance]], km}. */
@@ -1246,7 +1247,8 @@ function rmLoadLeaflet(){
   if(window.L) return Promise.resolve(window.L);
   if(RM_LOADING) return RM_LOADING;
   RM_LOADING=new Promise((ok,fail)=>{ const c=document.createElement("link"); c.rel="stylesheet"; c.href="/vendor/leaflet/leaflet.css"; document.head.appendChild(c);
-    const s=document.createElement("script"); s.src="/vendor/leaflet/leaflet.js"; s.onload=()=>ok(window.L); s.onerror=fail; document.head.appendChild(s); });
+    const s=document.createElement("script"); s.src="/vendor/leaflet/leaflet.js"; s.onerror=fail; document.head.appendChild(s);
+    s.onload=()=>{ const o=document.createElement("script"); o.src="/vendor/leaflet/leaflet.polylineoffset.js"; o.onload=()=>ok(window.L); o.onerror=()=>ok(window.L); document.head.appendChild(o); }; });
   return RM_LOADING;
 }
 function rmSetTiles(){   // OSM standard tiles: no key; muted/darkened in CSS to match the theme (.rm-fig.dark)
@@ -1277,17 +1279,22 @@ function drawRouteMap(code){
   ap.destinations.forEach(d=>{ if(d.id===cur.id||!d.pin) return; const ll=d.pin.split(",").map(Number); if(shown.some(p=>km(p,ll)<1.6)) return; shown.push(ll);
     L.marker(ll,{icon:L.divIcon({className:"rm-pin",html:`<i></i><span>${esc(tr(d.label))}</span>`,iconSize:[10,10],iconAnchor:[5,5]}),keyboard:false})
       .on("click",()=>{ DESTSEL[code]=d.id; renderDest(code); }).addTo(RM_LAYER); });
-  const order=withGeo.slice().reverse().sort((a,b)=>(a.e.key===RMAP_SEL)-(b.e.key===RMAP_SEL));
-  order.forEach(x=>{ const sel=x.e.key===RMAP_SEL, dim=RMAP_SEL&&!sel, op=dim?0.25:1;
+  // shared corridors (e.g. M3 + X95 on Attiki Odos) are drawn side by side: every line gets its own pixel offset
+  const n=withGeo.length, W0=4, gap=4.5, halo=rmTheme()==="dark"?"#111":"#fff";
+  const off=i=>(i-(n-1)/2)*gap;
+  withGeo.forEach((x,i)=>{ const dim=RMAP_SEL&&x.e.key!==RMAP_SEL;
     x.e._legs.forEach(l=>{ const ll=l.pts||l.rows.map(q=>[q[2],q[3]]); ll.forEach(p=>bounds.push(p));
-      L.polyline(ll,{color:rmTheme()==="dark"?"#111":"#fff",weight:sel?11:9,opacity:op*0.9,interactive:false}).addTo(RM_LAYER);
-      L.polyline(ll,{color:cv(l.line),weight:sel?6:4.5,opacity:op,dashArray:l.line==="walk"?"2 8":null,interactive:false}).addTo(RM_LAYER);
-      L.polyline(ll,{color:"#000",weight:24,opacity:0}).on("click",()=>rmapGoto(code,x.e.key)).addTo(RM_LAYER);
-      if(l.line!=="walk") l.rows.slice(1).forEach(q=>L.circleMarker([q[2],q[3]],{radius:3,color:cv(l.line),weight:1.6,fillColor:"#fff",fillOpacity:op,opacity:op,interactive:true})
+      L.polyline(ll,{color:halo,weight:W0+4,opacity:dim?0.3:0.95,offset:off(i),interactive:false}).addTo(RM_LAYER); }); });
+  withGeo.forEach((x,i)=>{ const sel=x.e.key===RMAP_SEL, dim=RMAP_SEL&&!sel, op=dim?0.25:1;
+    x.e._legs.forEach(l=>{ const ll=l.pts||l.rows.map(q=>[q[2],q[3]]);
+      L.polyline(ll,{color:cv(l.line),weight:sel?W0+1.5:W0,opacity:op,offset:off(i),dashArray:l.line==="walk"?"2 7":null,interactive:false}).addTo(RM_LAYER);
+      L.polyline(ll,{color:"#000",weight:22,opacity:0,offset:off(i)}).on("click",()=>rmapGoto(code,x.e.key)).addTo(RM_LAYER); }); });
+  withGeo.forEach((x,i)=>{ const dim=RMAP_SEL&&x.e.key!==RMAP_SEL, op=dim?0.25:1;
+    x.e._legs.forEach(l=>{ if(l.line!=="walk") l.rows.slice(1).forEach(q=>L.circleMarker([q[2],q[3]],{radius:2.6,color:cv(l.line),weight:1.4,fillColor:"#fff",fillOpacity:op,opacity:op})
         .bindTooltip(`${esc(JL_LANG==="el"?q[0]:q[1])} · ~${q[4]}′`,{direction:"top",offset:[0,-4]}).addTo(RM_LAYER)); });
     const l0=x.e._legs[0], q=l0.rows[Math.floor(l0.rows.length*(x.o.mode==="bus"?0.6:0.45))];
     const bt=x.o.route?x.o.route.toUpperCase().replace("X",JL_LANG==="el"?"Χ":"X"):geoBadge(l0.line);
-    L.marker([q[2],q[3]],{icon:L.divIcon({className:"rm-bdg",html:`<span style="background:${cv(l0.line)};opacity:${op}">${bt}</span>`,iconSize:null}),keyboard:false})
+    L.marker([q[2],q[3]],{icon:L.divIcon({className:"rm-bdg",html:`<span style="background:${cv(l0.line)};opacity:${op}">${bt}</span>`,iconSize:null}),keyboard:false,zIndexOffset:x.e.key===RMAP_SEL?1000:0})
       .on("click",()=>rmapGoto(code,x.e.key)).addTo(RM_LAYER); });
   L.marker([GEO_AIRPORT[2],GEO_AIRPORT[3]],{icon:L.divIcon({className:"rm-ap",html:`<i></i><span>${rmT("Αεροδρόμιο","Airport")}</span>`,iconSize:[18,18],iconAnchor:[9,9]}),keyboard:false,interactive:false}).addTo(RM_LAYER);
   L.marker(pin,{icon:L.divIcon({className:"rm-dest",html:`<i></i><span>${esc(tr(cur.label))}</span>`,iconSize:[16,16],iconAnchor:[8,8]}),keyboard:false,interactive:false}).addTo(RM_LAYER);
