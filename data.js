@@ -1233,8 +1233,8 @@ function renderRouteMap(code,cur,rows){
   document.querySelectorAll(".rm-lg").forEach(b=>b.onclick=()=>rmapGoto(code,b.dataset.k));
   drawRouteMap(code);
 }
-/* Basemap: Leaflet (self-hosted, lazy-loaded when the map is first opened) + CARTO light/dark raster tiles.
-   © OpenStreetMap contributors © CARTO — free for non-commercial use with attribution. */
+/* Basemap: Leaflet (self-hosted, lazy-loaded when the map is first opened) + OpenStreetMap standard tiles
+   (no API key; OSM tile usage policy: low traffic, attribution, no bulk download). CARTO now needs a key. */
 let RM_L=null, RM_MAP=null, RM_TILES=null, RM_LAYER=null, RM_FIT=null, RM_LOADING=null, RM_THEME=null;
 function rmTheme(){ const t=document.documentElement.getAttribute("data-theme"); return t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"); }
 function rmLoadLeaflet(){
@@ -1244,11 +1244,11 @@ function rmLoadLeaflet(){
     const s=document.createElement("script"); s.src="/vendor/leaflet/leaflet.js"; s.onload=()=>ok(window.L); s.onerror=fail; document.head.appendChild(s); });
   return RM_LOADING;
 }
-function rmSetTiles(){
-  const th=rmTheme(); if(RM_TILES&&RM_THEME===th) return; RM_THEME=th;
-  if(RM_TILES) RM_MAP.removeLayer(RM_TILES);
-  RM_TILES=RM_L.tileLayer(`https://{s}.basemaps.cartocdn.com/${th==="dark"?"dark_all":"light_all"}/{z}/{x}/{y}{r}.png`,{subdomains:"abcd",maxZoom:18,minZoom:9,detectRetina:false,
-    attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'}).addTo(RM_MAP);
+function rmSetTiles(){   // OSM standard tiles: no key; muted/darkened in CSS to match the theme (.rm-fig.dark)
+  const th=rmTheme(); const fig=document.getElementById("rm-fig"); if(fig) fig.classList.toggle("dark",th==="dark");
+  if(RM_TILES) return;
+  RM_TILES=RM_L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,minZoom:9,
+    attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(RM_MAP);
 }
 function drawRouteMap(code){
   const fig=document.getElementById("rm-fig"), box=document.getElementById("rmap");

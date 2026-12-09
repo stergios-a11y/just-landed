@@ -412,6 +412,8 @@ html[lang="el"] .taxi-card::after{content:"ΤΑΞΙ · ΠΟΡΤΑ-ΠΟΡΤΑ"}
 .rm-fig .leaflet-bar a{background:var(--card);color:var(--ink);border-color:var(--line)}
 .rm-fig .leaflet-control-scale-line{background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--ink);border-color:var(--muted)}
 .rm-fig .leaflet-interactive{cursor:pointer}
+.rm-fig .leaflet-tile-pane{filter:grayscale(.75) contrast(.9) brightness(1.04)}
+.rm-fig.dark .leaflet-tile-pane{filter:grayscale(.8) invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
 .rm-pin,.rm-ap,.rm-dest{position:relative}
 .rm-pin i{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;background:var(--muted);border:2px solid var(--card);box-sizing:border-box}
 .rm-pin span,.rm-ap span,.rm-dest span{position:absolute;white-space:nowrap;font:700 12px "Inter",system-ui,sans-serif;color:var(--ink);text-shadow:0 0 3px var(--card),0 0 3px var(--card),0 0 3px var(--card)}
@@ -448,3 +450,8 @@ html[lang="el"] .taxi-card::after{content:"ΤΑΞΙ · ΠΟΡΤΑ-ΠΟΡΤΑ"}
 .stoplist li.first .n,.stoplist li.last .n{font-weight:800;font-size:13px}
 .stoplist li.xfer .n{color:var(--muted);font:italic 600 13px "Inter",system-ui,sans-serif}.stoplist li.xfer .d::after{display:none}
 @media (prefers-reduced-motion:reduce){.rm-fig .rm-r{transition:none}}
+
+.credit{margin-top:12px;font:500 12px/1.7 "Inter",system-ui,sans-serif;letter-spacing:0;color:var(--muted);text-align:center;overflow-wrap:anywhere}
+.credit a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.credit a:hover{color:var(--ink)}
+.home-footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line)}

@@ -13,7 +13,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
-import { SITE, HOME, FOOTER, BACK, LANG_LABEL, PAGES } from "../site/content.mjs";
+import { SITE, HOME, FOOTER, CREDIT, BACK, LANG_LABEL, PAGES } from "../site/content.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CHECK = process.argv.includes("--check");
@@ -82,6 +82,11 @@ function metaBlock({ slug, lang, title, description, viewport }) {
 ${THEME_INIT}`;
 }
 
+function credit(lang) {
+  const t = CREDIT[lang];
+  return `<div class="credit">${t.by} · <a href="mailto:${CREDIT.email}">${CREDIT.email}</a><br>${t.also}: ${CREDIT.sites.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(" · ")}</div>`;
+}
+
 function langSwitch(slug, lang) {
   const a = (l, flag) => `<a href="${pathFor(slug, l)}" data-lang="${l}"${l === lang ? ' class="active" aria-current="page"' : ""}>${flag}</a>`;
   return `<div class="lang-switch" id="lang-switch" aria-label="${LANG_LABEL[lang]}">${a("en", FLAG_EN)}${a("el", FLAG_EL)}</div>`;
@@ -99,7 +104,7 @@ function ldWebPage(slug, lang, c) {
 function ldSite(lang) {
   return JSON.stringify({ "@context": "https://schema.org", "@graph": [
     { "@type": "WebSite", "@id": SITE.origin + "/#website", url: urlFor("index", lang), name: SITE.name, inLanguage: lang, publisher: { "@id": SITE.origin + "/#org" } },
-    { "@type": "Organization", "@id": SITE.origin + "/#org", name: SITE.name, url: SITE.origin + "/", logo: { "@type": "ImageObject", url: SITE.origin + SITE.logoPng } },
+    { "@type": "Organization", "@id": SITE.origin + "/#org", name: SITE.name, url: SITE.origin + "/", founder: { "@type": "Person", name: "Stergios Gousios" }, logo: { "@type": "ImageObject", url: SITE.origin + SITE.logoPng } },
   ] });
 }
 
@@ -150,7 +155,7 @@ ${dirSwitch}  <h1>${h1}</h1>
 ${page.kind === "reverse" ? "" : `  <p class="intro">${c.intro}</p>\n`}${body}
 ${page.kind === "reverse" ? `  <details class="seo-wrap"><summary>${lang === "el" ? "Καλό να ξέρεις" : "Good to know"}</summary>\n${seoSection(c)}\n  </details>` : seoSection(c)}
   <div class="disclaimer" id="disc"></div>
-  <footer><span data-i18n="footer">${FOOTER[lang]}</span><br><span id="tz"></span></footer>
+  <footer><span data-i18n="footer">${FOOTER[lang]}</span><br><span id="tz"></span>${credit(lang)}</footer>
 </div>
 <script src="/data.js"></script>
 <script>
@@ -195,6 +200,7 @@ ${HOME_CSS}
 </section>
 <section class="airports" id="airports" aria-label="${c.airports}"></section>
 <div class="homepage-note" id="homepage-note" aria-live="polite">${c.note}</div>
+<footer class="home-footer">${credit(lang)}</footer>
 </div>
 <script src="/data.js"></script>
 <script>

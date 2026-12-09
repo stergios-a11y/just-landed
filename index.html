@@ -63,8 +63,13 @@ header{height:62px;display:flex;align-items:center;justify-content:space-between
 @media(max-width:900px){.wrap{padding:18px 18px 34px}header{margin-bottom:42px}.header-logo{width:220px}.hero h1{font-size:56px}.hero p{font-size:15px}.airports{grid-template-columns:repeat(2,1fr);gap:10px}.airport{min-height:320px}.landmark{height:165px}.landmark img{width:150px;height:150px}.airport-name{font-size:19px}.airport-route{font-size:16px}}
 @media(max-width:620px){.wrap{padding:14px 13px 28px}header{height:50px;margin-bottom:38px;padding-bottom:12px}.header-logo{width:180px;max-height:42px}.clock{display:none}.hero{margin-bottom:20px}.eyebrow{font-size:11px;margin-bottom:11px}.hero h1{font-size:42px}.hero p{font-size:12px;margin-top:12px}.airports{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:22px}.airport{min-height:270px;padding:13px 9px 16px;border-radius:13px}.landmark{height:135px;margin-bottom:10px}.landmark img{width:122px;height:122px}.airport-name{font-size:16px}.airport-route{font-size:13px;margin-top:7px}.airport-arrow{font-size:24px;padding-top:14px}}
 /* Keep the approved raster lockup untouched. No SVG logo recreation. */
+
+.credit{margin-top:12px;font:500 12px/1.7 "Inter",system-ui,sans-serif;letter-spacing:0;color:var(--muted);text-align:center;overflow-wrap:anywhere}
+.credit a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.credit a:hover{color:var(--ink)}
+.home-footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line)}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://justlanded.gr/#website","url":"https://justlanded.gr/","name":"Just Landed","inLanguage":"el","publisher":{"@id":"https://justlanded.gr/#org"}},{"@type":"Organization","@id":"https://justlanded.gr/#org","name":"Just Landed","url":"https://justlanded.gr/","logo":{"@type":"ImageObject","url":"https://justlanded.gr/just-landed-approved-logo.png"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://justlanded.gr/#website","url":"https://justlanded.gr/","name":"Just Landed","inLanguage":"el","publisher":{"@id":"https://justlanded.gr/#org"}},{"@type":"Organization","@id":"https://justlanded.gr/#org","name":"Just Landed","url":"https://justlanded.gr/","founder":{"@type":"Person","name":"Stergios Gousios"},"logo":{"@type":"ImageObject","url":"https://justlanded.gr/just-landed-approved-logo.png"}}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -84,6 +89,7 @@ header{height:62px;display:flex;align-items:center;justify-content:space-between
 </section>
 <section class="airports" id="airports" aria-label="Αεροδρόμια"></section>
 <div class="homepage-note" id="homepage-note" aria-live="polite">Η επόμενη αναχώρηση εμφανίζεται για κάθε αεροδρόμιο. Η Αθήνα χρησιμοποιεί ζωντανά δεδομένα ΟΑΣΑ όταν είναι διαθέσιμα· τα υπόλοιπα αεροδρόμια χρησιμοποιούν το δημοσιευμένο πρόγραμμα ή εκτίμηση συχνότητας.</div>
+<footer class="home-footer"><div class="credit">Φτιαγμένο από τον Στέργιο Γούσιο · <a href="mailto:stergiosgousios@gmail.com">stergiosgousios@gmail.com</a><br>Επίσης από εμένα: <a href="https://aegeanblueprint.com/" target="_blank" rel="noopener">Aegean Blueprint</a> · <a href="https://mydiodia.gr/" target="_blank" rel="noopener">mydiodia.gr</a></div></footer>
 </div>
 <script src="/data.js"></script>
 <script>

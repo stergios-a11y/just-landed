@@ -9,6 +9,12 @@ export const HOME = {
 };
 
 export const FOOTER = { el:"Πρώτα δημόσιες συγκοινωνίες — και πληροφορίες για ταξί, χωρίς προώθηση κρατήσεων.", en:"Public transport first — taxi facts too, no booking upsell." };
+export const CREDIT = {
+  el:{ by:"Φτιαγμένο από τον Στέργιο Γούσιο", also:"Επίσης από εμένα" },
+  en:{ by:"Made by Stergios Gousios", also:"Also by me" },
+  email:"stergiosgousios@gmail.com",
+  sites:[ ["Aegean Blueprint","https://aegeanblueprint.com/"], ["mydiodia.gr","https://mydiodia.gr/"] ]
+};
 export const BACK = { el:"← όλα τα αεροδρόμια", en:"← all airports" };
 export const LANG_LABEL = { el:"Επιλογή γλώσσας", en:"Language" };
 
