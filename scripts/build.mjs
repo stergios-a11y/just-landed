@@ -117,7 +117,7 @@ function airportPage(page, lang) {
   const body = page.kind === "reverse"
     ? `  <div class="qh">${lang === "el" ? "Από" : "From"}</div>\n  <div class="chips" id="chips"></div>\n  <div id="rvcards"></div>`
     : isDest
-    ? `  <div class="qh" data-i18n="whereHeaded">${lang === "el" ? "Πού κατευθύνεσαι;" : "Where are you headed?"}</div>\n  <div class="chips" id="chips"></div>\n  <div id="destcards"></div>`
+    ? `  <div class="qh" data-i18n="whereHeaded">${lang === "el" ? "Πού κατευθύνεσαι;" : "Where are you headed?"}</div>\n  <div class="chips" id="chips"></div>\n  <details class="rmap" id="rmap" hidden></details>\n  <div id="destcards"></div>`
     : `  <p class="tagline" id="sub"></p>\n  <div id="options"></div>\n  <div class="conns" id="conns"></div>`;
   // direction switch between the Athens arrival page and the city→airport page
   const rvPage = PAGES.find((p) => p.kind === "reverse" && p.code === page.code);

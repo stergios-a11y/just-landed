@@ -394,3 +394,53 @@ html[lang="el"] .taxi-card::after{content:"ΤΑΞΙ · ΠΟΡΤΑ-ΠΟΡΤΑ"}
 .alt-more{display:inline-flex;align-items:center;gap:4px;font:700 10.5px/1 "Inter",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--amber-ink);border:1px solid var(--tileborder);background:var(--tile);border-radius:999px;padding:5px 8px 5px 9px}
 .alt-more .alt-chev{margin:0;font-size:10px}
 .alt-list .alt-row:hover .alt-more{border-color:var(--amber)}
+
+/* ===== route map (Athens destinations) ===== */
+.rmap{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 18px;overflow:hidden}
+.rmap>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:48px;font:700 15px/1.2 "Inter",system-ui,sans-serif;color:var(--ink)}
+.rmap>summary::-webkit-details-marker{display:none}
+.rmap>summary::before{content:"";width:18px;height:18px;flex:0 0 auto;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14'/%3E%3C/svg%3E") center/contain no-repeat}
+.rm-dots{display:flex;gap:4px;margin-left:auto}
+.rm-dots i{width:18px;height:6px;border-radius:3px}
+.rm-chev{font:700 12px "JetBrains Mono",monospace;color:var(--muted);white-space:nowrap}
+.rmap[open] .rm-chev::after{content:"▲"}.rmap:not([open]) .rm-chev::after{content:"▼"}
+.rm-fig{position:relative;height:clamp(260px,52vw,360px);background:var(--map-bg)}
+.rm-fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.rm-fig text{font:600 12px "Inter",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--map-bg);stroke-width:4px;stroke-linejoin:round}
+.rm-fig text.strong{font-weight:800;font-size:13px}
+.rm-fig .rm-pin{cursor:pointer}.rm-fig .rm-pin circle+circle{fill:var(--muted)}.rm-fig .rm-pin text{fill:var(--muted)}
+.rm-fig .rm-r{cursor:pointer;transition:opacity .2s}.rm-fig .rm-r.dim{opacity:.18}
+.rm-fig .hit{fill:none;stroke:transparent;stroke-width:22;stroke-linecap:round;stroke-linejoin:round}
+.rm-fig .halo{fill:none;stroke:var(--map-bg);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.rm-fig .ln{fill:none;stroke-linecap:round;stroke-linejoin:round}.rm-fig .ln.walk{stroke-dasharray:2 6}
+.rm-fig .st{fill:var(--map-bg);stroke-width:1.6}
+.rm-fig .bdg text{fill:#fff;stroke:none;font:800 11px "JetBrains Mono",monospace}
+.rm-fig .ap-o{fill:var(--ink)}.rm-fig .ap-i{fill:var(--amber)}
+.rm-fig .dest{fill:var(--card);stroke:var(--ink);stroke-width:3.5}
+.rm-fig .scale{stroke:var(--muted);stroke-width:2}.rm-fig text.sc-t{fill:var(--muted);font-size:11px}
+.rm-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;padding:12px 14px 14px}
+.rm-lg{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--tileborder);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 10px;min-height:48px;cursor:pointer;font:inherit;min-width:0}
+.rm-lg:hover{border-color:var(--muted)}.rm-lg.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.rm-lg i{flex:0 0 24px;height:8px;border-radius:4px}
+.rm-lg span{min-width:0}.rm-lg b{display:block;font:800 14px/1.25 "Inter",system-ui,sans-serif}
+.rm-lg small{display:block;color:var(--muted);font:700 12px "JetBrains Mono",monospace}
+.rk-flash{box-shadow:0 0 0 4px color-mix(in srgb,var(--amber) 45%,transparent);transition:box-shadow .3s}
+#destcards .card,#destcards .alt-item{scroll-margin-top:12px}
+.rx{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:12px;border-top:1px solid var(--line);padding-top:4px}
+.rx-stops{flex:1;min-width:0}
+.rx-stops>summary,.rx-map{font:700 14px "Inter",system-ui,sans-serif;color:var(--ink);background:none;border:0;cursor:pointer;padding:9px 0;min-height:40px;list-style:none}
+.rx-stops>summary::-webkit-details-marker{display:none}
+.rx-stops[open]>summary::after{content:" ▴"}.rx-stops:not([open])>summary::after{content:" ▾"}
+.rx-map{color:var(--amber-ink);white-space:nowrap}
+.stoplist{list-style:none;margin:2px 0 4px;padding:0}
+.stoplist li{display:grid;grid-template-columns:42px 18px minmax(0,1fr);align-items:center;min-height:27px}
+.stoplist .t{font:700 12px "JetBrains Mono",monospace;color:var(--muted);text-align:right;padding-right:6px;white-space:nowrap}
+.stoplist .d{position:relative;height:100%}
+.stoplist .d::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:4px;background:var(--lc)}
+.stoplist li.first .d::before{top:50%}.stoplist li.last .d::before{bottom:50%}
+.stoplist li.walk .d::before{background:repeating-linear-gradient(var(--lc) 0 4px,transparent 4px 8px)}
+.stoplist .d::after{content:"";position:absolute;left:4px;top:50%;margin-top:-5px;width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--lc)}
+.stoplist .n{padding-left:6px;font:600 12px "JetBrains Mono",monospace;letter-spacing:.02em}
+.stoplist li.first .n,.stoplist li.last .n{font-weight:800;font-size:13px}
+.stoplist li.xfer .n{color:var(--muted);font:italic 600 13px "Inter",system-ui,sans-serif}.stoplist li.xfer .d::after{display:none}
+@media (prefers-reduced-motion:reduce){.rm-fig .rm-r{transition:none}}

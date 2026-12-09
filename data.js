@@ -143,7 +143,7 @@ const AIRPORTS = {
               sun:["04:13","04:36","04:54","06:04","07:04","08:04","09:04","10:04","11:04","12:04","13:04","14:04","15:04","16:04","17:04","18:04","19:04","20:04","21:04","22:04"]}},
             note:"Hourly at :04 from 06:04 to 22:04, plus early trains 04:13, 04:36, 04:54 (and 05:19 on weekdays) — the only rail option before the first metro. 45 min to the airport. Same €9 airport ticket as the metro."},
           {k:"metro",name:"Metro M2 → M3",short:"M2 → M3",to:"Larissa → Syntagma → Airport",price:"€9",journey:"~50 min",est:true,payment:"💳 Card accepted · tap at gate",walkIn:4,gateWalk:6,
-            ll:"37.992000,23.720800",startPin:true,stop:"M2 (red) two stops to Syntagma, change to M3 — allow ~8 min",gate:"From the airport station up the walkway to Departures, ~6 min",
+            ll:"37.992000,23.720800",startPin:true,stop:"M2 (red) four stops to Syntagma, change to M3 — allow ~8 min",gate:"From the airport station up the walkway to Departures, ~6 min",
             sched:{kind:"range",first:"05:45",last:"23:10",every:36},
             note:"Times shown are the airport train leaving Syntagma minus ~8 min for the M2 leg."},
           {k:"taxi",name:"Taxi",to:"door to door",price:"€50–65",fareDay:"€50",fareNight:"€65",nightStart:0,nightEnd:5,journey:"~40 min",checked:"Aug 2026",official:true,walkIn:0,gateWalk:1,apps:["freenow","uber","bolt"],
@@ -161,20 +161,20 @@ const AIRPORTS = {
       ],
     },
     destinations:[
-      {id:"centre",label:"City centre",title:"City centre",routes:[
-        {k:"metro",to:"Syntagma — direct",best:true},{k:"x95",to:"Syntagma — direct"},{k:"rail",to:"Athens Central (Larissa)",alt:true,how:"Larissa station is on the <b>red line (M2)</b>, 2 stops from Syntagma — best if you're heading to the rail station itself"},{k:"taxi",to:"door to door"}]},
-      {id:"mon",label:"Monastiráki",title:"Monastiráki / Pláka",routes:[
-        {k:"metro",to:"Monastiraki — direct (M3)",best:true},{k:"x95",to:"Syntagma, then ~8 min walk",jd:"centre",walkAfter:8},{k:"taxi",to:"door to door"}]},
-      {id:"acro",label:"Acropolis",title:"Acropolis",routes:[
-        {k:"metro",to:"Acropoli station",how:"M3 to <b>Syntagma</b> → change to the <b>red line (M2)</b>, 1 stop",best:true},
-        {k:"metro",to:"Monastiraki, then ~10 min walk",how:"M3 <b>direct</b>, then walk up",jd:"mon",walkAfter:10},{k:"taxi",to:"door to door"}]},
-      {id:"pir",label:"Piraeus port",title:"Piraeus port",routes:[
-        {k:"x96",to:"Piraeus port — direct",best:true,note:"Ferries to Crete, Cyclades, Dodecanese"},
-        {k:"metro",to:"Piraeus",how:"M3 to <b>Monastiraki</b> → change to the <b>green line (M1)</b>"},{k:"taxi",to:"door to door"}]},
-      {id:"raf",label:"Rafina port",title:"Rafina port",routes:[
+      {id:"centre",pin:"37.97555,23.73525",label:"City centre",title:"City centre",routes:[
+        {k:"metro",to:"Syntagma — direct",best:true,geo:["m3_syn"]},{k:"x95",to:"Syntagma — direct",geo:["x95"]},{k:"rail",to:"Athens Central (Larissa)",alt:true,geo:["rail_lar"],how:"Larissa station is on the <b>red line (M2)</b>, 4 stops from Syntagma — best if you're heading to the rail station itself"},{k:"taxi",to:"door to door"}]},
+      {id:"mon",pin:"37.97615,23.72567",label:"Monastiráki",title:"Monastiráki / Pláka",routes:[
+        {k:"metro",to:"Monastiraki — direct (M3)",best:true,geo:["m3_mon"]},{k:"x95",to:"Syntagma, then ~8 min walk",jd:"centre",walkAfter:8,geo:["x95","walk"]},{k:"taxi",to:"door to door"}]},
+      {id:"acro",pin:"37.97150,23.72660",label:"Acropolis",title:"Acropolis",routes:[
+        {k:"metro",to:"Acropoli station",how:"M3 to <b>Syntagma</b> → change to the <b>red line (M2)</b>, 1 stop",best:true,geo:["m3_syn","m2_akr"]},
+        {k:"metro",to:"Monastiraki, then ~10 min walk",how:"M3 <b>direct</b>, then walk up",jd:"mon",walkAfter:10,geo:["m3_mon","walk"]},{k:"taxi",to:"door to door"}]},
+      {id:"pir",pin:"37.94266,23.62349",label:"Piraeus port",title:"Piraeus port",routes:[
+        {k:"x96",to:"Piraeus port — direct",best:true,note:"Ferries to Crete, Cyclades, Dodecanese",geo:["x96"]},
+        {k:"metro",to:"Piraeus",how:"M3 to <b>Monastiraki</b> → change to the <b>green line (M1)</b>",geo:["m3_mon","m1_pir"]},{k:"taxi",to:"door to door"}]},
+      {id:"raf",pin:"38.02220,24.00940",label:"Rafina port",title:"Rafina port",routes:[
         {k:"rafina",to:"Rafina port — direct",best:true,note:"Ferries to Andros, Tinos, Mykonos, Evia · from Exits 2–3"},{k:"taxi",to:"door to door"}]},
-      {id:"ktel",label:"Coaches",title:"Mainland coaches (KTEL)",routes:[
-        {k:"x93",to:"Kifisós / Liossíon — direct",best:true,note:"KTEL coaches to the rest of Greece"},{k:"taxi",to:"door to door"}]},
+      {id:"ktel",pin:"37.99766,23.69920",label:"Coaches",title:"Mainland coaches (KTEL)",routes:[
+        {k:"x93",to:"Kifisós / Liossíon — direct",best:true,note:"KTEL coaches to the rest of Greece",geo:["x93"]},{k:"taxi",to:"door to door"}]},
     ],
     options:[
       { mode:"metro", to:"Syntagma / city centre", op:"Metro Line 3 (blue) · direct from airport", price:"€9", journey:"~40 min", freqLabel:"every 36 min", hours:"06:10–23:34",
@@ -261,7 +261,7 @@ const I18N = {
     "M3 to <b>Syntagma</b> → change to the <b>red line (M2)</b>, 1 stop":"Μ3 έως <b>Σύνταγμα</b> → αλλαγή στην <b>κόκκινη γραμμή (Μ2)</b>, 1 στάση",
     "M3 <b>direct</b>, then walk up":"Μ3 <b>απευθείας</b>, μετά περπάτημα προς τα πάνω", "Syntagma, then ~8 min walk":"Σύνταγμα, μετά ~8 λεπτά με τα πόδια", "Monastiraki, then ~10 min walk":"Μοναστηράκι, μετά ~10 λεπτά με τα πόδια",
     "M3 to <b>Monastiraki</b> → change to the <b>green line (M1)</b>":"Μ3 έως <b>Μοναστηράκι</b> → αλλαγή στην <b>πράσινη γραμμή (Μ1)</b>",
-    "Larissa station is on the <b>red line (M2)</b>, 2 stops from Syntagma — best if you're heading to the rail station itself":"Ο Σταθμός Λαρίσης είναι στην <b>κόκκινη γραμμή (Μ2)</b>, 2 στάσεις από το Σύνταγμα — ιδανικό αν πηγαίνεις στον ίδιο τον σιδηροδρομικό σταθμό",
+    "Larissa station is on the <b>red line (M2)</b>, 4 stops from Syntagma — best if you're heading to the rail station itself":"Ο Σταθμός Λαρίσης είναι στην <b>κόκκινη γραμμή (Μ2)</b>, 4 στάσεις από το Σύνταγμα — ιδανικό αν πηγαίνεις στον ίδιο τον σιδηροδρομικό σταθμό",
     "Piraeus":"Πειραιάς", "Arrivals level, between Exits 2–3, outer lane opposite Sofitel":"Επίπεδο αφίξεων, ανάμεσα στις Εξόδους 2–3, εξωτερική λωρίδα απέναντι από το Sofitel",
     "next":"επόμενο", "first":"πρώτο", "live · ":"ζωντανά · ", "in ":"σε ", "m":"λ", "h":"ώ",
   }
@@ -300,7 +300,7 @@ Object.assign(I18N.el,{
  "By day from Akti Vasileiadi (Ministry of Shipping, Drapetsona end of the port); ~20:30–04:30 from Karaiskaki Square":"Τη μέρα από την Ακτή Βασιλειάδη (Υπουργείο Ναυτιλίας, προς Δραπετσώνα)· ~20:30–04:30 από την πλατεία Καραϊσκάκη",
  "M1 (green) to Monastiraki, change to M3 for the airport train — allow ~25 min to Monastiraki":"Μ1 (πράσινη) ως Μοναστηράκι, αλλαγή στη Μ3 για το τρένο αεροδρομίου — υπολόγισε ~25 λεπτά ως Μοναστηράκι",
  "Proastiakos platform towards Airport (Hellenic Train)":"Αποβάθρα Προαστιακού προς Αεροδρόμιο (Hellenic Train)",
- "M2 (red) two stops to Syntagma, change to M3 — allow ~8 min":"Μ2 (κόκκινη) δύο στάσεις ως Σύνταγμα, αλλαγή στη Μ3 — υπολόγισε ~8 λεπτά",
+ "M2 (red) four stops to Syntagma, change to M3 — allow ~8 min":"Μ2 (κόκκινη) τέσσερις στάσεις ως Σύνταγμα, αλλαγή στη Μ3 — υπολόγισε ~8 λεπτά",
  "Terminus inside the KTEL Kifisou station (line 052 departure point); also calls at Liossion station":"Αφετηρία μέσα στον σταθμό ΚΤΕΛ Κηφισού (στην αφετηρία της γραμμής 052)· περνά και από τον σταθμό Λιοσίων",
  "Only every other train continues to the airport — check the destination board says ΑΕΡΟΔΡΟΜΙΟ / AIRPORT. First airport train 05:53 (arrives 06:35), last 23:18 (arrives 23:58). €9 airport ticket, tap at the gate.":"Μόνο ένα στα δύο τρένα συνεχίζει ως το αεροδρόμιο — κοίτα να γράφει ΑΕΡΟΔΡΟΜΙΟ / AIRPORT. Πρώτο τρένο αεροδρομίου 05:53 (φτάνει 06:35), τελευταίο 23:18 (φτάνει 23:58). Εισιτήριο αεροδρομίου €9, ανέπαφα στην πύλη.",
  "Only every other train continues to the airport — check the board says ΑΕΡΟΔΡΟΜΙΟ / AIRPORT. First airport train 05:51, last 23:15. €9 airport ticket.":"Μόνο ένα στα δύο τρένα συνεχίζει ως το αεροδρόμιο — κοίτα να γράφει ΑΕΡΟΔΡΟΜΙΟ / AIRPORT. Πρώτο τρένο αεροδρομίου 05:51, τελευταίο 23:15. Εισιτήριο αεροδρομίου €9.",
@@ -823,7 +823,7 @@ function destCard(o,e,r,opts={}){
   const svc=o.name?tr(o.name):null;
   const nameHtml=isTaxi?(svc||destName):(svc?`${svc} <span class="dir"><span class="arw">→</span> ${destName}</span>`:destName);
   const opHtml=(!isTaxi && o.op)?`<div class="op">${tr(o.op)}</div>`:"";
-  return `<div class="card b-card${(isFastest||opts.solo)?' fast':''}${(isCheapest&&!isFastest)?' cheap':''}${isTaxi?' taxi':''}"><div class="headline"><div class="mi">${modeIcon(o.mode)}</div><div class="hmain"><h2>${nameHtml}</h2>${opHtml}</div>${tagcol}</div>${optionBody(o,e,r,opts)}</div>`;
+  return `<div class="card b-card${(isFastest||opts.solo)?' fast':''}${(isCheapest&&!isFastest)?' cheap':''}${isTaxi?' taxi':''}"${e.key?` id="${rkId(e.key)}"`:""}><div class="headline"><div class="mi">${modeIcon(o.mode)}</div><div class="hmain"><h2>${nameHtml}</h2>${opHtml}</div>${tagcol}</div>${optionBody(o,e,r,opts)}${routeExtras(e,o,r)}</div>`;
 }
 const DESTSEL={};
 function priceNum(p){ if(p==null) return null; const m=String(p).replace(",",".").match(/\d+(?:\.\d+)?/); return m?parseFloat(m[0]):null; }
@@ -842,7 +842,7 @@ function altRow(row){
   else { const arrD=arrivalClock(o,r,e.destinationId); const est=(isEstimateAt(o,r.selected)||r.isLive)?"~":""; const arr=arrD?` · ${T("άφιξη","arrive")} ~${fmt(arrD.getHours()*60+arrD.getMinutes())}`:""; const rel=r.until<=0?T("τώρα","now"):(r.until<60?T(`σε ${r.until} λεπτά`,`in ${r.until} min`):T(`σε ${Math.floor(r.until/60)}ω${String(r.until%60).padStart(2,"0")}`,`in ${Math.floor(r.until/60)}h${String(r.until%60).padStart(2,"0")}`)); summary=`<b class="tm">${est}${fmt(r.dep1)}</b> ${rel}${arr}`; }
   const open=ALT_ROWS_OPEN.has(o.name);
   const more=`<span class="alt-more">${open?T("Λιγότερα","Less"):T("Λεπτομέρειες","Details")} <span class="alt-chev">▾</span></span>`;
-  return `<div class="alt-item${open?' open':''}"><button class="alt-row" type="button" data-alt="${encodeURIComponent(o.name||"")}" aria-expanded="${open}"><div class="mi">${modeIcon(o.mode)}</div><div class="an"><b>${nameHtml}</b><span>${(!isTaxi&&!r.closed&&r.isLive)?'<span class="pulse"></span>':''}${summary}</span></div><div class="ap">${o.price||""}${more}</div></button><div class="alt-detail"${open?"":" hidden"}>${optionBody(o,e,r)}</div></div>`;
+  return `<div class="alt-item${open?' open':''}"${e.key?` id="${rkId(e.key)}"`:""}><button class="alt-row" type="button" data-alt="${encodeURIComponent(o.name||"")}" aria-expanded="${open}"><div class="mi">${modeIcon(o.mode)}</div><div class="an"><b>${nameHtml}</b><span>${(!isTaxi&&!r.closed&&r.isLive)?'<span class="pulse"></span>':''}${summary}</span></div><div class="ap">${o.price||""}${more}</div></button><div class="alt-detail"${open?"":" hidden"}>${optionBody(o,e,r)}${routeExtras(e,o,r)}</div></div>`;
 }
 function altSection(rest){
   if(!rest||!rest.length) return "";
@@ -873,7 +873,8 @@ function renderDest(code){
   if(chips){ chips.innerHTML=ap.destinations.map(x=>`<button class="chip ${x.id===cur.id?'on':''}" data-id="${x.id}">${tr(x.label)}</button>`).join("");
     chips.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{DESTSEL[code]=b.dataset.id;renderDest(code);}); }
   const dt=document.getElementById("desttitle"); if(dt) dt.textContent=tr(cur.title);
-  const routeRows=cur.routes.map(e=>{let o=ap.routes[e.k]; if(!o) return null; if(e.walkAfter) o={...o,walkAfter:e.walkAfter}; e={...e,destinationId:e.jd||cur.id,destTitle:cur.title}; const r=nextTwo(o,at); r.total=totalTripMinutes(o,r,e.destinationId); return {e,o,r};}).filter(Boolean);
+  const pin=cur.pin?cur.pin.split(",").map(Number):null;
+  const routeRows=cur.routes.map((e,i)=>{let o=ap.routes[e.k]; if(!o) return null; if(e.walkAfter) o={...o,walkAfter:e.walkAfter}; e={...e,destinationId:e.jd||cur.id,destTitle:cur.title,key:cur.id+"-"+i}; const r=nextTwo(o,at); r.total=totalTripMinutes(o,r,e.destinationId); if(pin) e._legs=geoFor(e,o,pin,r.selected||at); return {e,o,r};}).filter(Boolean);
   const ranked=routeRows.sort((a,b)=>{
     const at=a.o.mode==="taxi", bt=b.o.mode==="taxi";
     if(at!==bt) return at?1:-1;
@@ -901,6 +902,8 @@ function renderDest(code){
     return destCard(row.o,row.e,row.r,opts);
   }).join("")+altSection(rest);
   wireAltToggle();
+  wireRouteExtras(code);
+  renderRouteMap(code,cur,[...leads,...rest]);
 }
 
 function effectiveJourney(o, atDate, destinationId){
@@ -1086,7 +1089,7 @@ function rvAltRow(o,p){
   else { const est=isEstimateAt(o,p.dep)?"~":""; summary=`<b class="tm">${est}${hm(p.dep)}</b> ${T("φεύγει","leaves")} · ${T("Αναχωρήσεις","Departures")} ${est}${hm(p.arrive)} · ${p.margin} ${T("λεπτά περιθώριο","min to spare")}`; }
   const open=ALT_ROWS_OPEN.has(o.name);
   const more=`<span class="alt-more">${open?T("Λιγότερα","Less"):T("Λεπτομέρειες","Details")} <span class="alt-chev">▾</span></span>`;
-  return `<div class="alt-item${open?' open':''}"><button class="alt-row" type="button" data-alt="${encodeURIComponent(o.name||"")}" aria-expanded="${open}"><div class="mi">${modeIcon(o.k)}</div><div class="an"><b>${nameHtml}</b><span>${summary}</span></div><div class="ap">${isTaxi?p.fare:(o.price||"")}${more}</div></button><div class="alt-detail"${open?"":" hidden"}>${rvBody(o,p)}</div></div>`;
+  return `<div class="alt-item${open?' open':''}"${e.key?` id="${rkId(e.key)}"`:""}><button class="alt-row" type="button" data-alt="${encodeURIComponent(o.name||"")}" aria-expanded="${open}"><div class="mi">${modeIcon(o.k)}</div><div class="an"><b>${nameHtml}</b><span>${summary}</span></div><div class="ap">${isTaxi?p.fare:(o.price||"")}${more}</div></button><div class="alt-detail"${open?"":" hidden"}>${rvBody(o,p)}</div></div>`;
 }
 function renderReverse(code){
   const ap=AIRPORTS[code]; const rv=ap&&ap.reverse; if(!rv) return;
@@ -1152,6 +1155,126 @@ function rvRefreshLive(code){
   Promise.all([...codes].map(fetchStopLive)).then(()=>renderReverse(code));
 }
 function initReverse(code){ if(!RV_ARRIVE) RV_ARRIVE=rvDefaultArrive(); ensureArrivePicker(); renderReverse(code); setInterval(()=>renderReverse(code),60000); setInterval(()=>rvRefreshLive(code),30000); }
+/* ===== Route map (Athens destinations): one collapsible map of every option to the chosen destination =====
+   Geometry comes from real stop coordinates (RV_STOPS: OASA telematics / STASY, city → airport order).
+   M1/M2 short legs: station coordinates (approx). Rows here: [EL, EN, lat, lng, minutes-from-airport]. */
+const GEO_AIRPORT=["ΑΕΡΟΔΡΟΜΙΟ","AIRPORT",37.9369,23.9447];
+const GEO_LEGS={
+  m2_akr:{line:"m2",xfer:4,rows:[["ΑΚΡΟΠΟΛΗ","AKROPOLI",37.9688,23.7297,2]]},
+  m1_pir:{line:"m1",xfer:5,rows:[["ΘΗΣΕΙΟ","THISSIO",37.9767,23.7206,2],["ΠΕΤΡΑΛΩΝΑ","PETRALONA",37.9686,23.7092,4],["ΤΑΥΡΟΣ","TAVROS",37.9625,23.7034,6],["ΚΑΛΛΙΘΕΑ","KALLITHEA",37.9603,23.6974,8],["ΜΟΣΧΑΤΟ","MOSCHATO",37.9554,23.6795,10],["ΦΑΛΗΡΟ","FALIRO",37.945,23.6652,12],["ΠΕΙΡΑΙΑΣ","PIRAEUS",37.9481,23.643,15]]}
+};
+const GEO_LINE={metro:"m3",rail:"rail",bus:"bus"};
+const GEO_BADGE={m3:"M3",m2:"M2",m1:"M1",rail:"Π",walk:""};
+const geoBadge=l=>l==="rail"?(JL_LANG==="el"?"ΠΡΟ":"RAIL"):GEO_BADGE[l];
+let RMAP_OPEN=null, RMAP_SEL=null, RMAP_DEST=null;
+const STOPS_OPEN=new Set();
+function geoLeg0(key,o,ride){   // first leg from RV_STOPS, reversed to airport → city, minutes scaled to this trip's ride
+  const src=(RV_STOPS[key]||[]).slice().reverse(); if(!src.length) return null;
+  const isBus=o.mode==="bus", vmax=Math.max(...src.map(r=>r[4]));
+  const rows=src.map(r=>{const [la,lo]=r[3].split(",").map(Number); const t=isBus?Math.round((1-r[4])*ride):Math.round(ride-r[4]*ride/(vmax+6)); return [r[1],r[2],la,lo,Math.max(1,t)];});
+  return {line:GEO_LINE[o.mode]||"bus",rows:[[...GEO_AIRPORT,0],...rows]};
+}
+function geoFor(e,o,destPin,at){
+  if(!e.geo||!e.geo.length) return null;
+  const walk=Number(e.walkAfter)||0, total=rideMinutes(o,at,e.destinationId);
+  const legs=[]; let ride=total-walk;
+  e.geo.forEach((k,i)=>{
+    if(i===0){ const extra=e.geo.slice(1).reduce((a,kk)=>a+(GEO_LEGS[kk]?GEO_LEGS[kk].xfer+GEO_LEGS[kk].rows.slice(-1)[0][4]:0),0); const l=geoLeg0(k,o,Math.max(10,ride-extra)); if(l) legs.push(l); return; }
+    const prev=legs[legs.length-1]; if(!prev) return; const last=prev.rows[prev.rows.length-1];
+    if(k==="walk"){ legs.push({line:"walk",mins:walk,rows:[last,[tr(e.destTitle||""),e.destTitle||"",destPin[0],destPin[1],last[4]+walk]]}); return; }
+    const g=GEO_LEGS[k]; if(!g) return; const base=last[4]+g.xfer;
+    legs.push({line:g.line,xfer:true,rows:[last,...g.rows.map(r=>[r[0],r[1],r[2],r[3],base+r[4]])]});
+  });
+  return legs.length?legs:null;
+}
+const rmT=(el,en)=>JL_LANG==="el"?el:en;
+const lineVar=l=>`var(--ln-${l})`;
+function rkId(key){ return "rk-"+String(key).replace(/[^a-z0-9]/gi,"-"); }
+function routeExtras(e,o,r){
+  if(!e.geo||!e.key) return "";
+  const legs=e._legs; if(!legs) return "";
+  const open=STOPS_OPEN.has(e.key);
+  let rows="", n=0;
+  legs.forEach((lg,li)=>{
+    const list=li?lg.rows.slice(1):lg.rows;
+    if(li) rows+=`<li class="xfer" style="--lc:${lineVar(lg.line)}"><span class="t"></span><span class="d"></span><span class="n">${lg.line==="walk"?rmT(`περπάτημα ~${lg.mins}′`,`walk ~${lg.mins}′`):rmT("αλλαγή → ","change → ")+GEO_BADGE[lg.line]}</span></li>`;
+    list.forEach((q,j)=>{ const first=li===0&&j===0, last=li===legs.length-1&&j===list.length-1; n++;
+      rows+=`<li class="${first?"first ":""}${last?"last ":""}${lg.line==="walk"?"walk":""}" style="--lc:${lineVar(lg.line)}"><span class="t">${first?"0":"~"+q[4]}′</span><span class="d"></span><span class="n">${JL_LANG==="el"?q[0]:q[1]}</span></li>`; });
+  });
+  return `<div class="rx"><details class="rx-stops" data-k="${e.key}"${open?" open":""}><summary>${rmT("Στάσεις","Stops")} (${n})</summary><ol class="stoplist">${rows}</ol></details><button type="button" class="rx-map" data-k="${e.key}">${rmT("Στον χάρτη","On the map")} ↑</button></div>`;
+}
+function wireRouteExtras(code){
+  document.querySelectorAll(".rx-stops").forEach(d=>d.ontoggle=()=>{ if(d.open) STOPS_OPEN.add(d.dataset.k); else STOPS_OPEN.delete(d.dataset.k); });
+  document.querySelectorAll(".rx-map").forEach(b=>b.onclick=()=>{ RMAP_SEL=b.dataset.k; RMAP_OPEN=true; const m=document.getElementById("rmap"); if(m){ m.open=true; drawRouteMap(code); m.scrollIntoView({behavior:"smooth",block:"start"}); } });
+}
+function rmapGoto(code,key){
+  RMAP_SEL=key; drawRouteMap(code);
+  let el=document.getElementById(rkId(key));
+  if(el && el.classList.contains("alt-item") && !el.classList.contains("open")){ ALT_OPEN=true; const nm=el.querySelector(".alt-row"); if(nm) ALT_ROWS_OPEN.add(decodeURIComponent(nm.dataset.alt||"")); renderDest(code); el=document.getElementById(rkId(key)); }
+  if(el){ el.scrollIntoView({behavior:"smooth",block:"start"}); el.classList.add("rk-flash"); setTimeout(()=>el.classList.remove("rk-flash"),1500); }
+}
+let RMAP_ROWS=[], RMAP_CODE=null;
+function renderRouteMap(code,cur,rows){
+  const box=document.getElementById("rmap"); if(!box) return;
+  const withGeo=rows.filter(x=>x.e._legs);
+  if(!withGeo.length){ box.hidden=true; return; }
+  box.hidden=false; RMAP_ROWS=rows; RMAP_CODE=code;
+  if(RMAP_DEST!==cur.id){ RMAP_DEST=cur.id; RMAP_SEL=null; box.dataset.built=""; }
+  if(RMAP_OPEN===null) RMAP_OPEN=window.innerWidth>=900;
+  if(!box.dataset.built){
+    box.innerHTML=`<summary><span class="rm-t">${rmT("Διαδρομές στον χάρτη","Routes on the map")}</span><span class="rm-dots"></span><span class="rm-chev"></span></summary><div class="rm-fig" id="rm-fig"></div><div class="rm-legend" id="rm-legend"></div>`;
+    box.open=RMAP_OPEN; box.ontoggle=()=>{ RMAP_OPEN=box.open; if(box.open) drawRouteMap(code); };
+    box.dataset.built="1";
+    if(!window.__rmRO){ window.__rmRO=new ResizeObserver(()=>drawRouteMap(RMAP_CODE)); }
+    window.__rmRO.observe(document.getElementById("rm-fig"));
+  }
+  box.querySelector(".rm-dots").innerHTML=withGeo.map(x=>`<i style="background:${lineVar(x.e._legs[0].line)}"></i>`).join("");
+  const taxi=rows.find(x=>x.o.mode==="taxi");
+  document.getElementById("rm-legend").innerHTML=withGeo.map(x=>`<button type="button" class="rm-lg${RMAP_SEL===x.e.key?" on":""}" data-k="${x.e.key}"><i style="background:${lineVar(x.e._legs[0].line)}"></i><span><b>${tr(x.o.name||"")}${x.e.geo.length>1?(x.e.geo[1]==="walk"?rmT(" + περπάτημα"," + walk"):" → "+GEO_BADGE[x.e._legs[1].line]):""}</b><small>${x.o.price||""} · ~${Math.round(rideMinutes(x.o,x.r.selected||new Date(),x.e.destinationId))}′</small></span></button>`).join("")
+    +(taxi?`<button type="button" class="rm-lg" data-k="${taxi.e.key}"><i style="background:var(--muted)"></i><span><b>${tr(taxi.o.name||"Taxi")}</b><small>${taxi.o.price||""} · ${rmT("πόρτα-πόρτα","door to door")}</small></span></button>`:"");
+  document.querySelectorAll(".rm-lg").forEach(b=>b.onclick=()=>rmapGoto(code,b.dataset.k));
+  drawRouteMap(code);
+}
+function drawRouteMap(code){
+  const fig=document.getElementById("rm-fig"), box=document.getElementById("rmap");
+  if(!fig||!box||!box.open||!fig.clientWidth) return;
+  const ap=AIRPORTS[code], cur=ap.destinations.find(x=>x.id===RMAP_DEST); if(!cur) return;
+  const W=fig.clientWidth,H=fig.clientHeight,pad=38,k0=Math.cos(38*Math.PI/180);
+  const pr=(la,lo)=>[lo*k0,-la];
+  const withGeo=RMAP_ROWS.filter(x=>x.e._legs);
+  const pin=cur.pin.split(",").map(Number);
+  const pts=[pr(GEO_AIRPORT[2],GEO_AIRPORT[3]),pr(pin[0],pin[1])];
+  withGeo.forEach(x=>x.e._legs.forEach(l=>l.rows.forEach(q=>pts.push(pr(q[2],q[3])))));
+  const x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
+  const sc=Math.min((W-2*pad)/((x1-x0)||.01),(H-2*pad)/((y1-y0)||.01)), ox=(W-(x1-x0)*sc)/2, oy=(H-(y1-y0)*sc)/2;
+  const P=(la,lo)=>{const p=pr(la,lo);return[ox+(p[0]-x0)*sc,oy+(p[1]-y0)*sc];};
+  const path=rs=>rs.map((q,j)=>(j?"L":"M")+P(q[2],q[3]).map(v=>v.toFixed(1)).join(",")).join("");
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  let g="";
+  const [dX,dY]=P(pin[0],pin[1]), placed=[];
+  ap.destinations.forEach(d=>{ if(d.id===cur.id||!d.pin) return; const [la,lo]=d.pin.split(",").map(Number); const [x,y]=P(la,lo);
+    if(Math.hypot(x-dX,y-dY)<34||placed.some(([a,b])=>Math.hypot(a-x,b-y)<26)) return; placed.push([x,y]);
+    const cx=Math.max(14,Math.min(W-14,x)), cy=Math.max(16,Math.min(H-16,y)), right=cx<W/2;
+    const lab=(x<8?"← ":"")+tr(d.label)+(x>W-8?" →":"");
+    g+=`<g class="rm-pin" data-d="${d.id}"><circle cx="${cx}" cy="${cy}" r="14" fill="transparent"/><circle cx="${cx}" cy="${cy}" r="4.5"/><text x="${right?cx+9:cx-9}" y="${cy+4}" text-anchor="${right?"start":"end"}">${esc(lab)}</text></g>`; });
+  const order=withGeo.slice().reverse().sort((a,b)=>(a.e.key===RMAP_SEL)-(b.e.key===RMAP_SEL));
+  order.forEach(x=>{ const sel=x.e.key===RMAP_SEL, dim=RMAP_SEL&&!sel; let rg="";
+    x.e._legs.forEach(l=>{ const d=path(l.rows);
+      rg+=`<path d="${d}" class="hit"/><path d="${d}" class="halo"/><path d="${d}" class="ln${l.line==="walk"?" walk":""}" style="stroke:${lineVar(l.line)};stroke-width:${sel?6:4.5}"/>`;
+      if(l.line!=="walk") l.rows.forEach(q=>{const [a,b]=P(q[2],q[3]); rg+=`<circle class="st" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="2.6" style="stroke:${lineVar(l.line)}"/>`;}); });
+    const l0=x.e._legs[0], q=l0.rows[Math.floor(l0.rows.length*(x.o.mode==="bus"?0.6:0.4))], [bx,by]=P(q[2],q[3]);
+    const bt=x.o.route?x.o.route.toUpperCase().replace("X",JL_LANG==="el"?"Χ":"X"):geoBadge(l0.line), bw=bt.length*8+12;
+    if(W>=520) rg+=`<g class="bdg"><rect x="${(bx-bw/2).toFixed(1)}" y="${(by-10).toFixed(1)}" width="${bw}" height="20" rx="10" style="fill:${lineVar(l0.line)}"/><text x="${bx.toFixed(1)}" y="${(by+4).toFixed(1)}" text-anchor="middle">${bt}</text></g>`;
+    g+=`<g class="rm-r${dim?" dim":""}" data-k="${x.e.key}">${rg}</g>`; });
+  const [aX,aY]=P(GEO_AIRPORT[2],GEO_AIRPORT[3]);
+  g+=`<circle cx="${aX}" cy="${aY}" r="9" class="ap-o"/><circle cx="${aX}" cy="${aY}" r="4" class="ap-i"/><text x="${aX+4}" y="${aY+26}" text-anchor="end" class="strong">${rmT("Αεροδρόμιο","Airport")}</text>`;
+  g+=`<circle cx="${dX}" cy="${dY}" r="8" class="dest"/><text x="${dX}" y="${dY+24}" text-anchor="middle" class="strong">${esc(tr(cur.label))}</text>`;
+  const km=5/111*sc; g+=`<path d="M${(W-14-km).toFixed(1)},${H-12}h${km.toFixed(1)}" class="scale"/><text x="${(W-14-km/2).toFixed(1)}" y="${H-18}" text-anchor="middle" class="sc-t">5 km</text>`;
+  fig.innerHTML=`<svg role="img" aria-label="${esc(rmT("Χάρτης: όλες οι διαδρομές από το αεροδρόμιο προς ","Map: every route from the airport to ")+tr(cur.label))}">${g}</svg>`;
+  fig.querySelectorAll(".rm-r").forEach(n=>n.onclick=()=>rmapGoto(code,n.dataset.k));
+  fig.querySelectorAll(".rm-pin").forEach(n=>n.onclick=()=>{ DESTSEL[code]=n.dataset.d; renderDest(code); });
+  document.querySelectorAll(".rm-lg").forEach(b=>b.classList.toggle("on",b.dataset.k===RMAP_SEL));
+}
 function initAirport(code){ ensureWalkModal(); ensureTimePicker(); const ap=AIRPORTS[code]; const rf=(ap&&ap.destinations)?renderDest:renderAirport; rf(code); loadLive(code); setInterval(()=>rf(code),15000); setInterval(()=>loadLive(code),30000); }
 function tickClock(){ const el=document.getElementById("clock"); if(!el) return; const d=new Date(); el.textContent=(JL_LANG==="el"?"τώρα ":"now ")+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0"); }
 if (typeof document !== "undefined" && document.getElementById("clock")) { tickClock(); setInterval(tickClock,1000); }
