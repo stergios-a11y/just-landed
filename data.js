@@ -1219,14 +1219,12 @@ function renderRouteMap(code,cur,rows){
   const withGeo=rows.filter(x=>x.e._legs);
   if(!withGeo.length){ box.hidden=true; return; }
   box.hidden=false; RMAP_ROWS=rows; RMAP_CODE=code;
-  if(RMAP_DEST!==cur.id){ RMAP_DEST=cur.id; RMAP_SEL=null; box.dataset.built=""; }
+  if(RMAP_DEST!==cur.id){ RMAP_DEST=cur.id; RMAP_SEL=null; }
   if(RMAP_OPEN===null) RMAP_OPEN=window.innerWidth>=900;
   if(!box.dataset.built){
     box.innerHTML=`<summary><span class="rm-t">${rmT("Διαδρομές στον χάρτη","Routes on the map")}</span><span class="rm-dots"></span><span class="rm-chev"></span></summary><div class="rm-fig" id="rm-fig"></div><div class="rm-legend" id="rm-legend"></div>`;
-    box.open=RMAP_OPEN; box.ontoggle=()=>{ RMAP_OPEN=box.open; if(box.open) drawRouteMap(code); };
+    box.open=RMAP_OPEN; box.ontoggle=()=>{ RMAP_OPEN=box.open; if(box.open){ drawRouteMap(code); if(RM_MAP) setTimeout(()=>RM_MAP.invalidateSize(),50); } };
     box.dataset.built="1";
-    if(!window.__rmRO){ window.__rmRO=new ResizeObserver(()=>drawRouteMap(RMAP_CODE)); }
-    window.__rmRO.observe(document.getElementById("rm-fig"));
   }
   box.querySelector(".rm-dots").innerHTML=withGeo.map(x=>`<i style="background:${lineVar(x.e._legs[0].line)}"></i>`).join("");
   const taxi=rows.find(x=>x.o.mode==="taxi");
@@ -1235,44 +1233,60 @@ function renderRouteMap(code,cur,rows){
   document.querySelectorAll(".rm-lg").forEach(b=>b.onclick=()=>rmapGoto(code,b.dataset.k));
   drawRouteMap(code);
 }
+/* Basemap: Leaflet (self-hosted, lazy-loaded when the map is first opened) + CARTO light/dark raster tiles.
+   © OpenStreetMap contributors © CARTO — free for non-commercial use with attribution. */
+let RM_L=null, RM_MAP=null, RM_TILES=null, RM_LAYER=null, RM_FIT=null, RM_LOADING=null, RM_THEME=null;
+function rmTheme(){ const t=document.documentElement.getAttribute("data-theme"); return t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"); }
+function rmLoadLeaflet(){
+  if(window.L) return Promise.resolve(window.L);
+  if(RM_LOADING) return RM_LOADING;
+  RM_LOADING=new Promise((ok,fail)=>{ const c=document.createElement("link"); c.rel="stylesheet"; c.href="/vendor/leaflet/leaflet.css"; document.head.appendChild(c);
+    const s=document.createElement("script"); s.src="/vendor/leaflet/leaflet.js"; s.onload=()=>ok(window.L); s.onerror=fail; document.head.appendChild(s); });
+  return RM_LOADING;
+}
+function rmSetTiles(){
+  const th=rmTheme(); if(RM_TILES&&RM_THEME===th) return; RM_THEME=th;
+  if(RM_TILES) RM_MAP.removeLayer(RM_TILES);
+  RM_TILES=RM_L.tileLayer(`https://{s}.basemaps.cartocdn.com/${th==="dark"?"dark_all":"light_all"}/{z}/{x}/{y}{r}.png`,{subdomains:"abcd",maxZoom:18,minZoom:9,detectRetina:false,
+    attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'}).addTo(RM_MAP);
+}
 function drawRouteMap(code){
   const fig=document.getElementById("rm-fig"), box=document.getElementById("rmap");
-  if(!fig||!box||!box.open||!fig.clientWidth) return;
-  const ap=AIRPORTS[code], cur=ap.destinations.find(x=>x.id===RMAP_DEST); if(!cur) return;
-  const W=fig.clientWidth,H=fig.clientHeight,pad=38,k0=Math.cos(38*Math.PI/180);
-  const pr=(la,lo)=>[lo*k0,-la];
-  const withGeo=RMAP_ROWS.filter(x=>x.e._legs);
-  const pin=cur.pin.split(",").map(Number);
-  const pts=[pr(GEO_AIRPORT[2],GEO_AIRPORT[3]),pr(pin[0],pin[1])];
-  withGeo.forEach(x=>x.e._legs.forEach(l=>l.rows.forEach(q=>pts.push(pr(q[2],q[3])))));
-  const x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
-  const sc=Math.min((W-2*pad)/((x1-x0)||.01),(H-2*pad)/((y1-y0)||.01)), ox=(W-(x1-x0)*sc)/2, oy=(H-(y1-y0)*sc)/2;
-  const P=(la,lo)=>{const p=pr(la,lo);return[ox+(p[0]-x0)*sc,oy+(p[1]-y0)*sc];};
-  const path=rs=>rs.map((q,j)=>(j?"L":"M")+P(q[2],q[3]).map(v=>v.toFixed(1)).join(",")).join("");
+  if(!fig||!box||!box.open) return;
+  if(!RM_MAP){ rmLoadLeaflet().then(L=>{ if(RM_MAP) return; RM_L=L; fig.innerHTML="";
+      RM_MAP=L.map(fig,{zoomSnap:0.25,zoomControl:true,scrollWheelZoom:false,attributionControl:true,tap:true});
+      RM_MAP.attributionControl.setPrefix(false); L.control.scale({imperial:false,position:"bottomleft"}).addTo(RM_MAP);
+      rmSetTiles(); RM_LAYER=L.layerGroup().addTo(RM_MAP);
+      new MutationObserver(rmSetTiles).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+      matchMedia("(prefers-color-scheme: dark)").addEventListener("change",rmSetTiles);
+      drawRouteMap(code); }).catch(()=>{ fig.innerHTML=`<div class="rm-err">${rmT("Ο χάρτης δεν φόρτωσε.","The map didn't load.")}</div>`; });
+    if(!fig.firstChild) fig.innerHTML=`<div class="rm-err">${rmT("Φόρτωση χάρτη…","Loading map…")}</div>`;
+    return; }
+  const L=RM_L, ap=AIRPORTS[code], cur=ap.destinations.find(x=>x.id===RMAP_DEST); if(!cur) return;
+  RM_MAP.invalidateSize();
+  const css=getComputedStyle(document.documentElement), cv=n=>css.getPropertyValue("--ln-"+n).trim()||"#888";
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  let g="";
-  const [dX,dY]=P(pin[0],pin[1]), placed=[];
-  ap.destinations.forEach(d=>{ if(d.id===cur.id||!d.pin) return; const [la,lo]=d.pin.split(",").map(Number); const [x,y]=P(la,lo);
-    if(Math.hypot(x-dX,y-dY)<34||placed.some(([a,b])=>Math.hypot(a-x,b-y)<26)) return; placed.push([x,y]);
-    const cx=Math.max(14,Math.min(W-14,x)), cy=Math.max(16,Math.min(H-16,y)), right=cx<W/2;
-    const lab=(x<8?"← ":"")+tr(d.label)+(x>W-8?" →":"");
-    g+=`<g class="rm-pin" data-d="${d.id}"><circle cx="${cx}" cy="${cy}" r="14" fill="transparent"/><circle cx="${cx}" cy="${cy}" r="4.5"/><text x="${right?cx+9:cx-9}" y="${cy+4}" text-anchor="${right?"start":"end"}">${esc(lab)}</text></g>`; });
+  RM_LAYER.clearLayers();
+  const withGeo=RMAP_ROWS.filter(x=>x.e._legs), pin=cur.pin.split(",").map(Number), bounds=[[GEO_AIRPORT[2],GEO_AIRPORT[3]],pin];
+  const km=(a,b)=>Math.hypot((a[0]-b[0])*111,(a[1]-b[1])*88), shown=[pin];
+  ap.destinations.forEach(d=>{ if(d.id===cur.id||!d.pin) return; const ll=d.pin.split(",").map(Number); if(shown.some(p=>km(p,ll)<1.6)) return; shown.push(ll);
+    L.marker(ll,{icon:L.divIcon({className:"rm-pin",html:`<i></i><span>${esc(tr(d.label))}</span>`,iconSize:[10,10],iconAnchor:[5,5]}),keyboard:false})
+      .on("click",()=>{ DESTSEL[code]=d.id; renderDest(code); }).addTo(RM_LAYER); });
   const order=withGeo.slice().reverse().sort((a,b)=>(a.e.key===RMAP_SEL)-(b.e.key===RMAP_SEL));
-  order.forEach(x=>{ const sel=x.e.key===RMAP_SEL, dim=RMAP_SEL&&!sel; let rg="";
-    x.e._legs.forEach(l=>{ const d=path(l.rows);
-      rg+=`<path d="${d}" class="hit"/><path d="${d}" class="halo"/><path d="${d}" class="ln${l.line==="walk"?" walk":""}" style="stroke:${lineVar(l.line)};stroke-width:${sel?6:4.5}"/>`;
-      if(l.line!=="walk") l.rows.forEach(q=>{const [a,b]=P(q[2],q[3]); rg+=`<circle class="st" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="2.6" style="stroke:${lineVar(l.line)}"/>`;}); });
-    const l0=x.e._legs[0], q=l0.rows[Math.floor(l0.rows.length*(x.o.mode==="bus"?0.6:0.4))], [bx,by]=P(q[2],q[3]);
-    const bt=x.o.route?x.o.route.toUpperCase().replace("X",JL_LANG==="el"?"Χ":"X"):geoBadge(l0.line), bw=bt.length*8+12;
-    if(W>=520) rg+=`<g class="bdg"><rect x="${(bx-bw/2).toFixed(1)}" y="${(by-10).toFixed(1)}" width="${bw}" height="20" rx="10" style="fill:${lineVar(l0.line)}"/><text x="${bx.toFixed(1)}" y="${(by+4).toFixed(1)}" text-anchor="middle">${bt}</text></g>`;
-    g+=`<g class="rm-r${dim?" dim":""}" data-k="${x.e.key}">${rg}</g>`; });
-  const [aX,aY]=P(GEO_AIRPORT[2],GEO_AIRPORT[3]);
-  g+=`<circle cx="${aX}" cy="${aY}" r="9" class="ap-o"/><circle cx="${aX}" cy="${aY}" r="4" class="ap-i"/><text x="${aX+4}" y="${aY+26}" text-anchor="end" class="strong">${rmT("Αεροδρόμιο","Airport")}</text>`;
-  g+=`<circle cx="${dX}" cy="${dY}" r="8" class="dest"/><text x="${dX}" y="${dY+24}" text-anchor="middle" class="strong">${esc(tr(cur.label))}</text>`;
-  const km=5/111*sc; g+=`<path d="M${(W-14-km).toFixed(1)},${H-12}h${km.toFixed(1)}" class="scale"/><text x="${(W-14-km/2).toFixed(1)}" y="${H-18}" text-anchor="middle" class="sc-t">5 km</text>`;
-  fig.innerHTML=`<svg role="img" aria-label="${esc(rmT("Χάρτης: όλες οι διαδρομές από το αεροδρόμιο προς ","Map: every route from the airport to ")+tr(cur.label))}">${g}</svg>`;
-  fig.querySelectorAll(".rm-r").forEach(n=>n.onclick=()=>rmapGoto(code,n.dataset.k));
-  fig.querySelectorAll(".rm-pin").forEach(n=>n.onclick=()=>{ DESTSEL[code]=n.dataset.d; renderDest(code); });
+  order.forEach(x=>{ const sel=x.e.key===RMAP_SEL, dim=RMAP_SEL&&!sel, op=dim?0.25:1;
+    x.e._legs.forEach(l=>{ const ll=l.rows.map(q=>[q[2],q[3]]); ll.forEach(p=>bounds.push(p));
+      L.polyline(ll,{color:rmTheme()==="dark"?"#111":"#fff",weight:sel?11:9,opacity:op*0.9,interactive:false}).addTo(RM_LAYER);
+      L.polyline(ll,{color:cv(l.line),weight:sel?6:4.5,opacity:op,dashArray:l.line==="walk"?"2 8":null,interactive:false}).addTo(RM_LAYER);
+      L.polyline(ll,{color:"#000",weight:24,opacity:0}).on("click",()=>rmapGoto(code,x.e.key)).addTo(RM_LAYER);
+      if(l.line!=="walk") l.rows.slice(1).forEach(q=>L.circleMarker([q[2],q[3]],{radius:3,color:cv(l.line),weight:1.6,fillColor:"#fff",fillOpacity:op,opacity:op,interactive:true})
+        .bindTooltip(`${esc(JL_LANG==="el"?q[0]:q[1])} · ~${q[4]}′`,{direction:"top",offset:[0,-4]}).addTo(RM_LAYER)); });
+    const l0=x.e._legs[0], q=l0.rows[Math.floor(l0.rows.length*(x.o.mode==="bus"?0.6:0.4))];
+    const bt=x.o.route?x.o.route.toUpperCase().replace("X",JL_LANG==="el"?"Χ":"X"):geoBadge(l0.line);
+    L.marker([q[2],q[3]],{icon:L.divIcon({className:"rm-bdg",html:`<span style="background:${cv(l0.line)};opacity:${op}">${bt}</span>`,iconSize:null}),keyboard:false})
+      .on("click",()=>rmapGoto(code,x.e.key)).addTo(RM_LAYER); });
+  L.marker([GEO_AIRPORT[2],GEO_AIRPORT[3]],{icon:L.divIcon({className:"rm-ap",html:`<i></i><span>${rmT("Αεροδρόμιο","Airport")}</span>`,iconSize:[18,18],iconAnchor:[9,9]}),keyboard:false,interactive:false}).addTo(RM_LAYER);
+  L.marker(pin,{icon:L.divIcon({className:"rm-dest",html:`<i></i><span>${esc(tr(cur.label))}</span>`,iconSize:[16,16],iconAnchor:[8,8]}),keyboard:false,interactive:false}).addTo(RM_LAYER);
+  if(RM_FIT!==cur.id){ RM_FIT=cur.id; RM_MAP.fitBounds(bounds,{padding:[28,28]}); }
   document.querySelectorAll(".rm-lg").forEach(b=>b.classList.toggle("on",b.dataset.k===RMAP_SEL));
 }
 function initAirport(code){ ensureWalkModal(); ensureTimePicker(); const ap=AIRPORTS[code]; const rf=(ap&&ap.destinations)?renderDest:renderAirport; rf(code); loadLive(code); setInterval(()=>rf(code),15000); setInterval(()=>loadLive(code),30000); }

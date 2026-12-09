@@ -228,3 +228,9 @@ raster jaggies) + live Inter text — razor-sharp at any size.
    arrivals at that stop via `/api/stop?s=<code>` — real, because at
    intermediate stops OASA reports buses en route (unlike origin stops).
    Next: link from the homepage.
+
+## Route map (Athens destination pages, Dec 2026)
+- `<details id="rmap">` under the destination chips; built by `renderRouteMap()` / `drawRouteMap()` in data.js. Open by default ≥900px, closed on phones.
+- Basemap: Leaflet 1.9.4 self-hosted in `vendor/leaflet/`, lazy-loaded only when the map is opened. Tiles: CARTO `light_all` / `dark_all` (follows the site theme). Attribution "© OpenStreetMap © CARTO" is required — CARTO basemaps are free for non-commercial use (limit ~75k map views/month).
+- Route geometry: each Athens destination route has `geo:[...]` (first leg = an `RV_STOPS` key, later legs = `GEO_LEGS` m2_akr / m1_pir, or `"walk"`); destinations have `pin:"lat,lng"`. Rafina has no geometry → map hidden there.
+- Cards get "Στάσεις (N)" + "Στον χάρτη ↑" (`routeExtras`). Bus stop minutes are scaled to the current journey band, hence "~".
