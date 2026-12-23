@@ -235,3 +235,8 @@ raster jaggies) + live Inter text — razor-sharp at any size.
 - Route geometry: `ROUTE_GEO` in data.js (static, ~25 KB). Buses X95/X96/X93 = official OASA static GTFS shapes + outbound stop patterns (data.gov.gr feed of 18 Nov 2026; X93 is the temporary works routing — refresh if it changes). Metro M1/M2/M3 and Proastiakos = OSM track geometry (ODbL) taken from github.com/angelospk/staseis-rt (MIT, internal/railgeo). Simplified to ~6 m. Each Athens destination route has `geo:[...]` (keys of ROUTE_GEO, or `"walk"`); `GEO_XFER` holds change time + ride for second legs; destinations have `pin:"lat,lng"`. Stop minutes = share of route distance × current ride time. Rafina has no geometry → map hidden there.
 - Lines sharing a corridor (M3 + X95 + Proastiakos on Attiki Odos) are drawn side by side via `vendor/leaflet/leaflet.polylineoffset.js` (MIT, loaded after Leaflet): each route gets a fixed pixel offset, ~4.5 px apart.
 - Cards get "Στάσεις (N)" + "Στον χάρτη ↑" (`routeExtras`). Bus stop minutes are scaled to the current journey band, hence "~".
+
+## Time + build notes (Dec 2026)
+- All schedule code uses `nowGR()` (data.js), never `new Date()` / `Date.now()`: visitors outside Greece must see Greek time.
+- `sitemap.xml` lastmod is now automatic: the build stamps today's date on any page whose HTML changed.
+- Start page is laid out to fit one screen (last block of site/home.css); picture size flexes with `svh`.

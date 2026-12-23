@@ -74,7 +74,7 @@
 <script src="/data.js"></script>
 <script>
   const CODE="JTR";
-  const tzEl=document.getElementById("tz"); if(tzEl) tzEl.textContent=Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const tzEl=document.getElementById("tz"); if(tzEl) tzEl.textContent="All times are Greek local time";
   initAirport(CODE);
   if(typeof applyLanguage === "function") applyLanguage();
 </script>

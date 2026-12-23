@@ -79,7 +79,7 @@
 <script src="/data.js"></script>
 <script>
   const CODE="ATH";
-  const tzEl=document.getElementById("tz"); if(tzEl) tzEl.textContent=Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const tzEl=document.getElementById("tz"); if(tzEl) tzEl.textContent="Όλες οι ώρες είναι ώρα Ελλάδας";
   DESTSEL[CODE]="mon";
   initAirport(CODE);
   if(typeof applyLanguage === "function") applyLanguage();

@@ -160,7 +160,7 @@ ${page.kind === "reverse" ? `  <details class="seo-wrap"><summary>${lang === "el
 <script src="/data.js"></script>
 <script>
   const CODE="${page.code}";
-  const tzEl=document.getElementById("tz"); if(tzEl) tzEl.textContent=Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const tzEl=document.getElementById("tz"); if(tzEl) tzEl.textContent=${JSON.stringify(lang === "el" ? "Όλες οι ώρες είναι ώρα Ελλάδας" : "All times are Greek local time")};
 ${page.dest ? `  DESTSEL[CODE]="${page.dest}";\n` : ""}  ${page.kind === "reverse" ? "initReverse(CODE);" : "initAirport(CODE);"}
   if(typeof applyLanguage === "function") applyLanguage();
 </script>
@@ -211,15 +211,15 @@ ${HOME_JS}
 `;
 }
 
-function sitemap() {
+function sitemap(changedFiles) {
   const today = new Date().toISOString().slice(0, 10);
   const existing = existsSync(join(ROOT, "sitemap.xml")) ? read("sitemap.xml") : "";
   const urls = [];
   for (const slug of ["index", ...PAGES.map((p) => p.slug)]) for (const lang of ["el", "en"]) {
     const loc = urlFor(slug, lang);
-    // keep an existing lastmod unless the page content changed (caller bumps via --touch)
+    // lastmod = the day the generated page last changed (--touch bumps all)
     const m = existing.match(new RegExp(`<loc>${loc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</loc><lastmod>([^<]+)</lastmod>`));
-    urls.push(`  <url><loc>${loc}</loc><lastmod>${m && !process.argv.includes("--touch") ? m[1] : today}</lastmod></url>`);
+    urls.push(`  <url><loc>${loc}</loc><lastmod>${m && !changedFiles.has(fileFor(slug, lang)) && !process.argv.includes("--touch") ? m[1] : today}</lastmod></url>`);
   }
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }
@@ -257,7 +257,7 @@ if (lint.length) { console.error("Prose/data mismatches (fix site/content.mjs or
 const out = new Map();
 for (const lang of ["el", "en"]) out.set(fileFor("index", lang), homePage(lang));
 for (const page of PAGES) for (const lang of ["el", "en"]) out.set(fileFor(page.slug, lang), airportPage(page, lang));
-out.set("sitemap.xml", sitemap());
+out.set("sitemap.xml", sitemap(new Set([...out].filter(([f, h]) => !existsSync(join(ROOT, f)) || read(f) !== h).map(([f]) => f))));
 
 let changed = 0;
 for (const [file, html] of out) {

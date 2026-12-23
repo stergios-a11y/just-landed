@@ -174,10 +174,10 @@ function applyHomepageLanguage(){
 }
 function renderClock(){
   document.getElementById("clock").textContent =
-    new Intl.DateTimeFormat([], {hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date());
+    new Intl.DateTimeFormat([], {hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(nowGR());
 }
 function soonestAirport(code){
-  const ap=AIRPORTS[code], now=new Date(); let best=null;
+  const ap=AIRPORTS[code], now=nowGR(); let best=null;
   for(const o of ap.options||[]){
     if(o.onDemand) continue;
     const r=nextTwo(o,now);
@@ -222,7 +222,7 @@ function airportCard(code){
   const ap=AIRPORTS[code], t=homepageText(), name=t.airportsByCode[code]||ap.name.split(" (")[0];
   const landmarks={ATH:"athens-landmark.png",SKG:"thessaloniki-landmark.png",HER:"heraklion-landmark.png",CHQ:"chania-landmark.png",JTR:"santorini-landmark.png",RHO:"rhodes-landmark.png"};
   return `<a class="airport" href="${language==="en"?"/en":""}/${ap.slug}.html" aria-label="${name} — ${code} → ${t.city}">
-    <div class="landmark"><picture><source type="image/webp" srcset="/${landmarks[code].replace('.png','.webp')}?v=2"><img src="/${landmarks[code]}?v=2" alt="${name} ${t.landmark}" loading="eager" width="352" height="352"></picture></div>
+    <div class="landmark"><picture><source type="image/webp" srcset="/${landmarks[code].replace('.png','.webp')}?v=3"><img src="/${landmarks[code]}?v=3" alt="${name} ${t.landmark}" loading="eager" width="352" height="352"></picture></div>
     <div class="airport-name">${name}</div>
     <div class="airport-route">${code} → ${t.city}</div>
     <div class="airport-next" id="next-${code}">${nextLabel(code)}</div>
@@ -233,10 +233,10 @@ function render(){document.getElementById("airports").innerHTML=ORDER.map(airpor
 async function boardLive(){
   try{
     const r=await fetch("/api/airport",{cache:"no-store"}); if(!r.ok)return;
-    const j=await r.json(), d=new Date(), base=d.getHours()*60+d.getMinutes(), lines=j.lines||{};
+    const j=await r.json(), d=nowGR(), base=d.getHours()*60+d.getMinutes(), lines=j.lines||{};
     for(const k of LIVE_LINES){
       const mins=lines[k];
-      if(Array.isArray(mins)&&mins.length)LIVE[k]={deps:mins.map(m=>base+m),ts:Date.now()};
+      if(Array.isArray(mins)&&mins.length)LIVE[k]={deps:mins.map(m=>base+m),ts:nowGR().getTime()};
       else delete LIVE[k];
     }
     render();

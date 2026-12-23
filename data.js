@@ -1,5 +1,12 @@
 /* Just Landed — shared data + render logic. ATH verified; live express-bus feed via /api/airport (inbound arrivals at the airport stop, see worker.js). */
 
+/* Greek wall-clock "now", whatever the visitor's own time zone: a Date whose local getters (getHours…) read Athens time.
+   Always use this instead of new Date()/Date.now() for schedules — never mix the two. */
+const GR_FMT=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Athens",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric",hourCycle:"h23"});
+function nowGR(){
+  const n=new Date(), p={}; for(const x of GR_FMT.formatToParts(n)) p[x.type]=+x.value;
+  return new Date(p.year,p.month-1,p.day,p.hour,p.minute,p.second,n.getMilliseconds());
+}
 const AIRPORTS = {
   HER: { slug:"heraklion", name:"Heraklion (HER)", city:"Crete", verified:true, title:"Heraklion Airport to town", board:"City bus · centre & port",
     options:[
@@ -374,13 +381,13 @@ let VIEW_TIME_MODE="now";
 let VIEW_TIME_CUSTOM=null;
 let SLIDER_BASE_TIME=null;
 function getViewTime(){
-  if(VIEW_TIME_MODE==="now") return new Date();
-  return VIEW_TIME_CUSTOM ? new Date(VIEW_TIME_CUSTOM) : new Date();
+  if(VIEW_TIME_MODE==="now") return nowGR();
+  return VIEW_TIME_CUSTOM ? new Date(VIEW_TIME_CUSTOM) : nowGR();
 }
 function setViewTime(d, mode="custom"){
   VIEW_TIME_MODE=mode;
   VIEW_TIME_CUSTOM=mode==="custom" ? new Date(d) : null;
-  if(mode==="now") SLIDER_BASE_TIME=new Date();
+  if(mode==="now") SLIDER_BASE_TIME=nowGR();
   else if(!SLIDER_BASE_TIME || Math.abs(new Date(d)-SLIDER_BASE_TIME)>6*60*60*1000) SLIDER_BASE_TIME=new Date(d);
   updateTimePicker();
   const code=typeof CODE!=="undefined"?CODE:null;
@@ -390,12 +397,12 @@ function setViewTime(d, mode="custom"){
   }
 }
 function pickDay(off){
-  const now=new Date();
-  const target=new Date(); target.setHours(0,0,0,0); target.setDate(target.getDate()+off);
+  const now=nowGR();
+  const target=nowGR(); target.setHours(0,0,0,0); target.setDate(target.getDate()+off);
   const cur=getViewTime();
   const mins=VIEW_TIME_MODE==="now"?(now.getHours()*60+now.getMinutes()):(cur.getHours()*60+cur.getMinutes());
   target.setMinutes(mins);
-  if(off===0 && target<=now){ setViewTime(new Date(),"now"); return; }
+  if(off===0 && target<=now){ setViewTime(nowGR(),"now"); return; }
   setViewTime(target,"custom");
 }
 function ensureTimePicker(){
@@ -426,20 +433,20 @@ function ensureTimePicker(){
         <div class="time-help" id="time-help">Move the slider to see how the fastest option changes.</div>
       </div>
     </section>`);
-  document.getElementById("time-now").onclick=()=>{ SLIDER_BASE_TIME=new Date(); setViewTime(new Date(),"now"); };
-  document.getElementById("time-plus10").onclick=()=>{ const d=new Date(Date.now()+10*60000); SLIDER_BASE_TIME=new Date(d); setViewTime(d,"custom"); };
-  document.getElementById("time-plus20").onclick=()=>{ const d=new Date(Date.now()+20*60000); SLIDER_BASE_TIME=new Date(d); setViewTime(d,"custom"); };
+  document.getElementById("time-now").onclick=()=>{ SLIDER_BASE_TIME=nowGR(); setViewTime(nowGR(),"now"); };
+  document.getElementById("time-plus10").onclick=()=>{ const d=new Date(nowGR().getTime()+10*60000); SLIDER_BASE_TIME=new Date(d); setViewTime(d,"custom"); };
+  document.getElementById("time-plus20").onclick=()=>{ const d=new Date(nowGR().getTime()+20*60000); SLIDER_BASE_TIME=new Date(d); setViewTime(d,"custom"); };
   document.getElementById("time-summary").onclick=function(){ const panel=document.getElementById("time-expand"); panel.hidden=!panel.hidden; this.classList.toggle("open", !panel.hidden); this.setAttribute("aria-expanded", String(!panel.hidden)); updateTimePicker(); };
   document.getElementById("time-today").onclick=()=>pickDay(0);
   document.getElementById("time-tomorrow").onclick=()=>pickDay(1);
   document.getElementById("time-slider").addEventListener("input",e=>{
     const idx=Number(e.target.value);
-    const today0=new Date(); today0.setHours(0,0,0,0);
+    const today0=nowGR(); today0.setHours(0,0,0,0);
     const vd=new Date(getViewTime()); vd.setHours(0,0,0,0);
     let off=Math.round((vd-today0)/86400000); if(off<0)off=0; if(off>1)off=1;
-    const target=new Date(); target.setHours(0,0,0,0); target.setDate(target.getDate()+off); target.setMinutes(idx*15);
-    const now=new Date();
-    if(off===0 && Math.abs(target-now)<90000){ setViewTime(new Date(),"now"); return; }
+    const target=nowGR(); target.setHours(0,0,0,0); target.setDate(target.getDate()+off); target.setMinutes(idx*15);
+    const now=nowGR();
+    if(off===0 && Math.abs(target-now)<90000){ setViewTime(nowGR(),"now"); return; }
     setViewTime(target,"custom");
   });
   updateTimePicker();
@@ -449,7 +456,7 @@ function updateTimePicker(){
   if(!nowBtn||!label) return;
   const d=getViewTime();
   const selected=selectedLabel(d);
-  const now=new Date();
+  const now=nowGR();
   const minutesFromNow=Math.round((d-now)/60000);
   label.textContent=VIEW_TIME_MODE==="now"?(JL_LANG==="el"?"τώρα":"now"):selected;
   nowBtn.classList.toggle("on",VIEW_TIME_MODE==="now");
@@ -462,7 +469,7 @@ function updateTimePicker(){
   const cw=document.getElementById("ts-change-word"); if(cw) cw.textContent=JL_LANG==="el"?"αλλαγή ώρας":"change time";
   const slider=document.getElementById("time-slider"), sliderValue=document.getElementById("time-slider-value"), labels=document.getElementById("time-slider-labels");
   if(slider&&sliderValue&&labels){
-    const today0=new Date(); today0.setHours(0,0,0,0);
+    const today0=nowGR(); today0.setHours(0,0,0,0);
     const vd=new Date(d); vd.setHours(0,0,0,0);
     let off=Math.round((vd-today0)/86400000); if(off<0)off=0; if(off>1)off=1;
     const nowIdx=Math.ceil((now.getHours()*60+now.getMinutes())/15);
@@ -538,8 +545,8 @@ function scheduleDates(o, baseDate){
 }
 function nextTwo(o, atDate){
   if(o.onDemand) return {onDemand:true, until:0, selected:atDate};
-  if(!(atDate instanceof Date)) atDate=new Date();
-  const useLive=Math.abs(atDate.getTime()-Date.now()) < 90000;
+  if(!(atDate instanceof Date)) atDate=nowGR();
+  const useLive=Math.abs(atDate.getTime()-nowGR().getTime()) < 90000;
   if(useLive && o.route && LIVE[o.route] && LIVE[o.route].deps && LIVE[o.route].deps.length){
     const nowMin=atDate.getHours()*60+atDate.getMinutes();
     const d=LIVE[o.route].deps;
@@ -553,9 +560,9 @@ function nextTwo(o, atDate){
   return {dep1:next.getHours()*60+next.getMinutes(),dep2:following?following.getHours()*60+following.getMinutes():null,until,closed:false,isLive:false,selected:atDate,depDate:next};
 }
 function selectedLabel(d){
-  const now=new Date();
+  const now=nowGR();
   if(Math.abs(d.getTime()-now.getTime())<90000) return JL_LANG==="el"?"ΤΩΡΑ":"ASAP";
-  const today=new Date(); today.setHours(0,0,0,0);
+  const today=nowGR(); today.setHours(0,0,0,0);
   const day=new Date(d); day.setHours(0,0,0,0);
   const diff=Math.round((day-today)/86400000);
   const dayLabel=JL_LANG==="el" ? (diff===0?"ΣΗΜΕΡΑ":diff===1?"ΑΥΡΙΟ":new Intl.DateTimeFormat("el-GR", {weekday:"short",day:"numeric",month:"short"}).format(d).toUpperCase()) : (diff===0?"TODAY":diff===1?"TOMORROW":new Intl.DateTimeFormat([], {weekday:"short",day:"numeric",month:"short"}).format(d).toUpperCase());
@@ -631,8 +638,8 @@ const appBtn = k => { const a=APP[k]; return a?`<span class="appbtn ${a.cls}">${
 
 function upcomingDepartures(o, atDate, count=4){
   if(o.onDemand) return {dates:[], isLive:false};
-  if(!(atDate instanceof Date)) atDate=new Date();
-  const useLive=Math.abs(atDate.getTime()-Date.now()) < 90000;
+  if(!(atDate instanceof Date)) atDate=nowGR();
+  const useLive=Math.abs(atDate.getTime()-nowGR().getTime()) < 90000;
   if(useLive && o.route && LIVE[o.route]?.deps?.length){
     const base=new Date(atDate); base.setHours(0,0,0,0);
     const dates=LIVE[o.route].deps.map(m=>{
@@ -675,7 +682,7 @@ function arrivalBreakdown(o,r,destinationId){
 }
 function arrivalClock(o,r,destinationId){
   if(r.closed || r.dep1==null) return null;
-  const d=r.selected instanceof Date ? new Date(r.selected) : new Date();
+  const d=r.selected instanceof Date ? new Date(r.selected) : nowGR();
   const dep=new Date(d);
   dep.setHours(0,0,0,0);
   dep.setMinutes(Number(r.dep1));
@@ -709,10 +716,10 @@ function taxiArrivalHtml(o,r){
   const low=Math.max(1,journey);
   const high=Math.max(low,Math.round(low*1.6));
   const price=o.price||'';
-  return `<div class="taxi-summary"><div><div class="arrival-label">${JL_LANG==='el'?'ΑΦΙΞΗ':'ARRIVAL'}</div><div class="arrival-time">${fmt((new Date()).getHours()*60+(new Date()).getMinutes()+low)} – ${fmt((new Date()).getHours()*60+(new Date()).getMinutes()+high)} <span>~${low}–${high} ${JL_LANG==="el"?"λεπτά συνολικά":"min total"}</span></div><div class="arrival-sub">${JL_LANG==='el'?'Πόρτα-πόρτα':'Door-to-door'}</div></div><div class="taxi-price">${price}</div></div>`;
+  return `<div class="taxi-summary"><div><div class="arrival-label">${JL_LANG==='el'?'ΑΦΙΞΗ':'ARRIVAL'}</div><div class="arrival-time">${fmt((nowGR()).getHours()*60+(nowGR()).getMinutes()+low)} – ${fmt((nowGR()).getHours()*60+(nowGR()).getMinutes()+high)} <span>~${low}–${high} ${JL_LANG==="el"?"λεπτά συνολικά":"min total"}</span></div><div class="arrival-sub">${JL_LANG==='el'?'Πόρτα-πόρτα':'Door-to-door'}</div></div><div class="taxi-price">${price}</div></div>`;
 }
 function taxiNow(o,d){
-  const dt=d instanceof Date ? d : new Date();
+  const dt=d instanceof Date ? d : nowGR();
   const h=dt.getHours();
   const ns=(o.nightStart!=null)?o.nightStart:0, ne=(o.nightEnd!=null)?o.nightEnd:5;
   const night = ns<ne ? (h>=ns && h<ne) : (h>=ns || h<ne);
@@ -761,7 +768,7 @@ function optionBody(o,e,r,opts={}){
   if(r.onDemand || o.mode==="taxi"){
     let taxiInfo="";
     if(o.fareDay){
-      const base=(r.selected instanceof Date)?r.selected:new Date();
+      const base=(r.selected instanceof Date)?r.selected:nowGR();
       const jmin=durationMinutes(o.journey)||40;
       const arr=new Date(base.getTime()+jmin*60000);
       const tn=taxiNow(o,arr);
@@ -913,7 +920,7 @@ function renderDest(code){
 
 function effectiveJourney(o, atDate, destinationId){
   if(!o) return "";
-  const d=atDate instanceof Date ? atDate : new Date();
+  const d=atDate instanceof Date ? atDate : nowGR();
   let base=null;
   if(destinationId && o.journeyByDestination && o.journeyByDestination[destinationId]!=null) base=o.journeyByDestination[destinationId];
   if(Array.isArray(o.journeyBands)){
@@ -974,8 +981,8 @@ function renderAirport(code){
 async function loadLive(code){
   const ap=AIRPORTS[code]; if(!ap) return;
   const needs=ap.destinations||ap.options.some(o=>o.route)||(ap.connections&&ap.connections.some(c=>c.route)); if(!needs) return;
-  try{ const r=await fetch("/api/airport",{cache:"no-store"}); if(!r.ok) return; const j=await r.json(); const d=new Date(),base=d.getHours()*60+d.getMinutes(); const lines=j.lines||{};
-    for(const k of LIVE_LINES){ const mins=lines[k]; if(Array.isArray(mins)&&mins.length) LIVE[k]={deps:mins.map(m=>base+m),ts:Date.now()}; else delete LIVE[k]; } }catch(e){}
+  try{ const r=await fetch("/api/airport",{cache:"no-store"}); if(!r.ok) return; const j=await r.json(); const d=nowGR(),base=d.getHours()*60+d.getMinutes(); const lines=j.lines||{};
+    for(const k of LIVE_LINES){ const mins=lines[k]; if(Array.isArray(mins)&&mins.length) LIVE[k]={deps:mins.map(m=>base+m),ts:nowGR().getTime()}; else delete LIVE[k]; } }catch(e){}
   (ap.destinations?renderDest:renderAirport)(code);
 }
 /* Boarding stops per line for the city → airport page. Bus rows: [OASA stop code, name EL, name EN, lat,lng, fraction of route]
@@ -997,9 +1004,9 @@ function rvStopList(o){ return o.stops ? (RV_STOPS[o.stops]||[]) : []; }
 function rvStop(o){ const l=rvStopList(o); if(!l.length) return null; const i=RV_STOP[rvKey(o)]||0; return {i, row:l[Math.min(i,l.length-1)]}; }
 function rvOffset(o, dep){ const st=rvStop(o); if(!st||st.i===0) return 0; const v=st.row[4]; return (o.k==="bus") ? Math.round(v*rvRide(o,dep)) : Math.round(v); }
 async function fetchStopLive(code){
-  try{ const r=await fetch("/api/stop?s="+encodeURIComponent(code),{cache:"no-store"}); if(!r.ok) return; const j=await r.json(); LIVE_STOP[code]={lines:j.lines||{},ts:Date.now()}; }catch(e){}
+  try{ const r=await fetch("/api/stop?s="+encodeURIComponent(code),{cache:"no-store"}); if(!r.ok) return; const j=await r.json(); LIVE_STOP[code]={lines:j.lines||{},ts:nowGR().getTime()}; }catch(e){}
 }
-function rvDefaultArrive(){ const d=new Date(); d.setSeconds(0,0); d.setMinutes(Math.ceil((d.getMinutes()+120)/15)*15); return d; }
+function rvDefaultArrive(){ const d=nowGR(); d.setSeconds(0,0); d.setMinutes(Math.ceil((d.getMinutes()+120)/15)*15); return d; }
 function rvRide(o,dep){ return durationMinutes(effectiveJourney(o,dep)); }
 function rvPlan(o, arriveBy){
   const T=(el,en)=>JL_LANG==="el"?el:en;
@@ -1138,7 +1145,7 @@ function ensureArrivePicker(){
       <input id="arr-slider" class="time-slider" type="range" min="0" max="95" step="1" value="24" aria-label="${T("Ώρα άφιξης στο αεροδρόμιο","Time to be at the airport")}">
       <div class="time-slider-labels"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:45</span></div>
     </section>`);
-  const setDay=off=>{ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+off); d.setMinutes(RV_ARRIVE.getHours()*60+RV_ARRIVE.getMinutes()); RV_ARRIVE=d; renderReverse(CODE); };
+  const setDay=off=>{ const d=nowGR(); d.setHours(0,0,0,0); d.setDate(d.getDate()+off); d.setMinutes(RV_ARRIVE.getHours()*60+RV_ARRIVE.getMinutes()); RV_ARRIVE=d; renderReverse(CODE); };
   document.getElementById("arr-d0").onclick=()=>setDay(0);
   document.getElementById("arr-d1").onclick=()=>setDay(1);
   document.getElementById("arr-slider").addEventListener("input",e=>{ const d=new Date(RV_ARRIVE); d.setHours(0,0,0,0); d.setMinutes(Number(e.target.value)*15); RV_ARRIVE=d; renderReverse(CODE); });
@@ -1148,7 +1155,7 @@ function updateArrivePicker(){
   const mins=RV_ARRIVE.getHours()*60+RV_ARRIVE.getMinutes();
   sl.value=String(Math.round(mins/15));
   document.getElementById("arr-label").textContent=fmt(mins);
-  const today=new Date(); today.setHours(0,0,0,0); const d=new Date(RV_ARRIVE); d.setHours(0,0,0,0); const off=Math.round((d-today)/86400000);
+  const today=nowGR(); today.setHours(0,0,0,0); const d=new Date(RV_ARRIVE); d.setHours(0,0,0,0); const off=Math.round((d-today)/86400000);
   document.getElementById("arr-d0").classList.toggle("on",off===0); document.getElementById("arr-d1").classList.toggle("on",off===1);
 }
 function rvRefreshLive(code){
@@ -1234,7 +1241,7 @@ function renderRouteMap(code,cur,rows){
   }
   box.querySelector(".rm-dots").innerHTML=withGeo.map(x=>`<i style="background:${lineVar(x.e._legs[0].line)}"></i>`).join("");
   const taxi=rows.find(x=>x.o.mode==="taxi");
-  document.getElementById("rm-legend").innerHTML=withGeo.map(x=>`<button type="button" class="rm-lg${RMAP_SEL===x.e.key?" on":""}" data-k="${x.e.key}"><i style="background:${lineVar(x.e._legs[0].line)}"></i><span><b>${tr(x.o.name||"")}${x.e.geo.length>1?(x.e.geo[1]==="walk"?rmT(" + περπάτημα"," + walk"):" → "+GEO_BADGE[x.e._legs[1].line]):""}</b><small>${x.o.price||""} · ~${Math.round(rideMinutes(x.o,x.r.selected||new Date(),x.e.destinationId))}′</small></span></button>`).join("")
+  document.getElementById("rm-legend").innerHTML=withGeo.map(x=>`<button type="button" class="rm-lg${RMAP_SEL===x.e.key?" on":""}" data-k="${x.e.key}"><i style="background:${lineVar(x.e._legs[0].line)}"></i><span><b>${tr(x.o.name||"")}${x.e.geo.length>1?(x.e.geo[1]==="walk"?rmT(" + περπάτημα"," + walk"):" → "+GEO_BADGE[x.e._legs[1].line]):""}</b><small>${x.o.price||""} · ~${Math.round(rideMinutes(x.o,x.r.selected||nowGR(),x.e.destinationId))}′</small></span></button>`).join("")
     +(taxi?`<button type="button" class="rm-lg" data-k="${taxi.e.key}"><i style="background:var(--muted)"></i><span><b>${tr(taxi.o.name||"Taxi")}</b><small>${taxi.o.price||""} · ${rmT("πόρτα-πόρτα","door to door")}</small></span></button>`:"");
   document.querySelectorAll(".rm-lg").forEach(b=>b.onclick=()=>rmapGoto(code,b.dataset.k));
   drawRouteMap(code);
@@ -1302,5 +1309,5 @@ function drawRouteMap(code){
   document.querySelectorAll(".rm-lg").forEach(b=>b.classList.toggle("on",b.dataset.k===RMAP_SEL));
 }
 function initAirport(code){ ensureWalkModal(); ensureTimePicker(); const ap=AIRPORTS[code]; const rf=(ap&&ap.destinations)?renderDest:renderAirport; rf(code); loadLive(code); setInterval(()=>rf(code),15000); setInterval(()=>loadLive(code),30000); }
-function tickClock(){ const el=document.getElementById("clock"); if(!el) return; const d=new Date(); el.textContent=(JL_LANG==="el"?"τώρα ":"now ")+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0"); }
+function tickClock(){ const el=document.getElementById("clock"); if(!el) return; const d=nowGR(); el.textContent=(JL_LANG==="el"?"τώρα ":"now ")+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0"); }
 if (typeof document !== "undefined" && document.getElementById("clock")) { tickClock(); setInterval(tickClock,1000); }
