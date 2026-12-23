@@ -4,7 +4,7 @@ const COPY={
     description:"Πώς θα πας από το αεροδρόμιο στην πόλη σε Αθήνα, Θεσσαλονίκη, Κρήτη, Σαντορίνη και Ρόδο — ζωντανές αναχωρήσεις, τιμές, χρόνοι διαδρομής και οδηγίες με τα πόδια.",
     homeLabel:"Αρχική σελίδα Just Landed",logoAlt:"JUST LANDED — Από το αεροδρόμιο στην πόλη",languageLabel:"Επιλογή γλώσσας",
     eyebrow:"ΑΠΟ ΤΟ ΑΕΡΟΔΡΟΜΙΟ ΣΤΗΝ ΠΟΛΗ",heading:"ΠΟΥ ΠΡΟΣΓΕΙΩΘΗΚΕΣ;",hero:"Διάλεξε αεροδρόμιο για να δεις τους καλύτερους τρόπους να φτάσεις στην πόλη.",
-    airports:"Αεροδρόμια",note:"Η επόμενη αναχώρηση εμφανίζεται για κάθε αεροδρόμιο. Η Αθήνα χρησιμοποιεί ζωντανά δεδομένα ΟΑΣΑ όταν είναι διαθέσιμα· τα υπόλοιπα αεροδρόμια χρησιμοποιούν το δημοσιευμένο πρόγραμμα ή εκτίμηση συχνότητας.",
+    airports:"Αεροδρόμια",note:"«ΕΚΤ.» = εκτίμηση βάσει συχνότητας.",
     city:"Πόλη",next:"ΕΠΟΜΕΝΟ",live:"ΖΩΝΤΑΝΑ",estimate:"ΕΚΤ.",now:"ΤΩΡΑ",min:"ΛΕΠ",noService:"ΧΩΡΙΣ ΔΡΟΜΟΛΟΓΙΑ",landmark:"ορόσημο",transport:"ΜΕΤΑΚΙΝΗΣΗ",
     modes:{metro:"ΜΕΤΡΟ",bus:"ΛΕΩΦΟΡΕΙΟ",rail:"ΤΡΕΝΟ",ferry:"ΠΛΟΙΟ"},
     airportsByCode:{ATH:"Αθήνα",SKG:"Θεσσαλονίκη",HER:"Ηράκλειο",CHQ:"Χανιά",JTR:"Σαντορίνη",RHO:"Ρόδος"}
@@ -14,7 +14,7 @@ const COPY={
     description:"How to get from the airport into town in Athens, Thessaloniki, Crete, Santorini and Rhodes — live departures, fares, journey times and walking directions.",
     homeLabel:"Just Landed home",logoAlt:"JUST LANDED — Airport to City",languageLabel:"Language",
     eyebrow:"FROM THE AIRPORT INTO TOWN",heading:"WHERE DID YOU LAND?",hero:"Choose your airport to see the best ways into town.",
-    airports:"Airports",note:"NEXT DEPARTURE is shown for each airport. Athens uses live OASA data when available; other airports use the published schedule or frequency estimate.",
+    airports:"Airports",note:"“EST” = estimated from how often the service runs.",
     city:"City",next:"NEXT",live:"LIVE",estimate:"EST",now:"NOW",min:"MIN",noService:"NO SERVICE",landmark:"landmark",transport:"TRANSPORT",
     modes:{metro:"METRO",bus:"BUS",rail:"RAIL",ferry:"FERRY"},
     airportsByCode:{ATH:"Athens",SKG:"Thessaloniki",HER:"Heraklion",CHQ:"Chania",JTR:"Santorini",RHO:"Rhodes"}
@@ -68,7 +68,7 @@ function nextLabel(code){
   if(!r||r.closed) return `<span class="estimate">${transportIcon(r&&r.o&&r.o.mode)} ${t.noService}</span>`;
 
   const mins=Math.max(0,Math.round(r.until));
-  const prefix=r.isLive?`<span class="live"><i class="live-dot"></i>${t.live}</span> · `:(r.o&&r.o.est?`<span class="estimate">${t.estimate} · </span>`:"");
+  const prefix=r.isLive?`<span class="live"><i class="live-dot"></i>${t.live}</span>&nbsp;·&nbsp;`:(r.o&&r.o.est?`<span class="estimate">${t.estimate} ·&nbsp;</span>`:"");
   let when;
   if(mins<=0) when=t.now;
   else if(mins>60){

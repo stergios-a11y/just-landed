@@ -68,6 +68,46 @@ header{height:62px;display:flex;align-items:center;justify-content:space-between
 .credit a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
 .credit a:hover{color:var(--ink)}
 .home-footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line)}
+
+/* ===== one-screen start page =====
+   Everything fits without scrolling from ~1280x600 (laptop minus browser bars) and ~360x620 (phone minus bars) up.
+   Only the picture size flexes with the height (svh). Nothing is clipped: smaller screens simply scroll. */
+.wrap{min-height:100svh;display:flex;flex-direction:column;padding-block:14px 12px}
+header{flex:none;margin-bottom:22px}
+.hero{margin-bottom:0}
+.eyebrow{margin-bottom:9px}
+.hero h1{font-size:clamp(34px,4.2vw,54px);line-height:1;max-width:none}
+.hero p{margin-top:9px;font-size:16px;max-width:none}
+.airports{flex:1 0 auto;grid-auto-rows:1fr;margin-top:18px;max-height:860px}
+.airport{min-height:0;padding:14px;justify-content:center}
+.landmark{width:auto;height:auto;margin-bottom:12px;--pic:clamp(64px,calc((100svh - 316px)/2 - 116px),176px)}
+.landmark img{width:var(--pic);height:var(--pic)}
+.airport-route{margin-top:8px;font-size:16px}
+.airport-next{margin-top:9px}
+.airport-arrow{display:none}
+.homepage-note{margin-top:10px;font-size:12px}
+.home-footer{margin-top:6px;padding-top:7px}
+.home-footer .credit{margin:0}
+@media(min-width:621px){.airports{grid-template-columns:repeat(3,minmax(0,1fr))}.home-footer .credit br{display:none}.home-footer .credit a[href^="mailto"]{margin-right:1.6em}}
+@media(min-width:1000px) and (max-height:820px){
+  .airport{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto auto auto 1fr;column-gap:16px;text-align:left;justify-items:start}
+  .landmark{grid-row:1/-1;align-self:center;margin:0;--pic:clamp(84px,calc((100svh - 316px)/2 - 30px),150px)}
+  .airport-name{grid-area:2/2;font-size:21px}.airport-route{grid-area:3/2}.airport-next{grid-area:4/2}
+}
+@media(max-width:620px){
+  .wrap{padding-block:10px 8px}
+  header{height:44px;margin-bottom:12px;padding-bottom:9px}
+  .eyebrow,.airport-route{display:none}
+  .hero h1{font-size:clamp(24px,7.9vw,34px);white-space:nowrap}
+  .hero p{font-size:13px;line-height:1.35;margin-top:6px}
+  .airports{margin-top:12px;gap:8px}
+  .airport{padding:8px 6px}
+  .landmark{margin-bottom:7px;--pic:clamp(50px,calc((100svh - 260px)/3 - 66px),122px)}
+  .airport-next{margin-top:5px;font-size:12px}
+  .homepage-note{margin-top:7px}
+  .home-footer{margin-top:4px;padding-top:4px}
+  .home-footer .credit{font-size:11px;line-height:1.55}
+}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://justlanded.gr/#website","url":"https://justlanded.gr/en/","name":"Just Landed","inLanguage":"en","publisher":{"@id":"https://justlanded.gr/#org"}},{"@type":"Organization","@id":"https://justlanded.gr/#org","name":"Just Landed","url":"https://justlanded.gr/","founder":{"@type":"Person","name":"Stergios Gousios"},"logo":{"@type":"ImageObject","url":"https://justlanded.gr/just-landed-approved-logo.png"}}]}</script>
 </head>
@@ -88,7 +128,7 @@ header{height:62px;display:flex;align-items:center;justify-content:space-between
   <p id="hero-description">Choose your airport to see the best ways into town.</p>
 </section>
 <section class="airports" id="airports" aria-label="Airports"></section>
-<div class="homepage-note" id="homepage-note" aria-live="polite">NEXT DEPARTURE is shown for each airport. Athens uses live OASA data when available; other airports use the published schedule or frequency estimate.</div>
+<div class="homepage-note" id="homepage-note" aria-live="polite">“EST” = estimated from how often the service runs.</div>
 <footer class="home-footer"><div class="credit">Made by Stergios Gousios · <a href="mailto:stergiosgousios@gmail.com">stergiosgousios@gmail.com</a><br>Also by me: <a href="https://aegeanblueprint.com/" target="_blank" rel="noopener">Aegean Blueprint</a> · <a href="https://mydiodia.gr/" target="_blank" rel="noopener">mydiodia.gr</a></div></footer>
 </div>
 <script src="/data.js"></script>
@@ -99,7 +139,7 @@ const COPY={
     description:"Πώς θα πας από το αεροδρόμιο στην πόλη σε Αθήνα, Θεσσαλονίκη, Κρήτη, Σαντορίνη και Ρόδο — ζωντανές αναχωρήσεις, τιμές, χρόνοι διαδρομής και οδηγίες με τα πόδια.",
     homeLabel:"Αρχική σελίδα Just Landed",logoAlt:"JUST LANDED — Από το αεροδρόμιο στην πόλη",languageLabel:"Επιλογή γλώσσας",
     eyebrow:"ΑΠΟ ΤΟ ΑΕΡΟΔΡΟΜΙΟ ΣΤΗΝ ΠΟΛΗ",heading:"ΠΟΥ ΠΡΟΣΓΕΙΩΘΗΚΕΣ;",hero:"Διάλεξε αεροδρόμιο για να δεις τους καλύτερους τρόπους να φτάσεις στην πόλη.",
-    airports:"Αεροδρόμια",note:"Η επόμενη αναχώρηση εμφανίζεται για κάθε αεροδρόμιο. Η Αθήνα χρησιμοποιεί ζωντανά δεδομένα ΟΑΣΑ όταν είναι διαθέσιμα· τα υπόλοιπα αεροδρόμια χρησιμοποιούν το δημοσιευμένο πρόγραμμα ή εκτίμηση συχνότητας.",
+    airports:"Αεροδρόμια",note:"«ΕΚΤ.» = εκτίμηση βάσει συχνότητας.",
     city:"Πόλη",next:"ΕΠΟΜΕΝΟ",live:"ΖΩΝΤΑΝΑ",estimate:"ΕΚΤ.",now:"ΤΩΡΑ",min:"ΛΕΠ",noService:"ΧΩΡΙΣ ΔΡΟΜΟΛΟΓΙΑ",landmark:"ορόσημο",transport:"ΜΕΤΑΚΙΝΗΣΗ",
     modes:{metro:"ΜΕΤΡΟ",bus:"ΛΕΩΦΟΡΕΙΟ",rail:"ΤΡΕΝΟ",ferry:"ΠΛΟΙΟ"},
     airportsByCode:{ATH:"Αθήνα",SKG:"Θεσσαλονίκη",HER:"Ηράκλειο",CHQ:"Χανιά",JTR:"Σαντορίνη",RHO:"Ρόδος"}
@@ -109,7 +149,7 @@ const COPY={
     description:"How to get from the airport into town in Athens, Thessaloniki, Crete, Santorini and Rhodes — live departures, fares, journey times and walking directions.",
     homeLabel:"Just Landed home",logoAlt:"JUST LANDED — Airport to City",languageLabel:"Language",
     eyebrow:"FROM THE AIRPORT INTO TOWN",heading:"WHERE DID YOU LAND?",hero:"Choose your airport to see the best ways into town.",
-    airports:"Airports",note:"NEXT DEPARTURE is shown for each airport. Athens uses live OASA data when available; other airports use the published schedule or frequency estimate.",
+    airports:"Airports",note:"“EST” = estimated from how often the service runs.",
     city:"City",next:"NEXT",live:"LIVE",estimate:"EST",now:"NOW",min:"MIN",noService:"NO SERVICE",landmark:"landmark",transport:"TRANSPORT",
     modes:{metro:"METRO",bus:"BUS",rail:"RAIL",ferry:"FERRY"},
     airportsByCode:{ATH:"Athens",SKG:"Thessaloniki",HER:"Heraklion",CHQ:"Chania",JTR:"Santorini",RHO:"Rhodes"}
@@ -163,7 +203,7 @@ function nextLabel(code){
   if(!r||r.closed) return `<span class="estimate">${transportIcon(r&&r.o&&r.o.mode)} ${t.noService}</span>`;
 
   const mins=Math.max(0,Math.round(r.until));
-  const prefix=r.isLive?`<span class="live"><i class="live-dot"></i>${t.live}</span> · `:(r.o&&r.o.est?`<span class="estimate">${t.estimate} · </span>`:"");
+  const prefix=r.isLive?`<span class="live"><i class="live-dot"></i>${t.live}</span>&nbsp;·&nbsp;`:(r.o&&r.o.est?`<span class="estimate">${t.estimate} ·&nbsp;</span>`:"");
   let when;
   if(mins<=0) when=t.now;
   else if(mins>60){
