@@ -128,14 +128,14 @@ timetables, which is fine for layout work.
   `journey`, `access`, etc. `checked:"Aug 2026"` renders a "Fare & timetable
   checked …" line on the card; `est:true` renders "Estimate — not verified on
   site" instead (`sourceLine(o)`). `official:true` (ATH taxi) says "Official fare".
-- "Fastest" tag reads **"Fastest now"** in now-mode because the ranking
-  includes waiting time and changes minute to minute; static prose should only
-  ever call the Metro fastest *ride*.
+- "Fastest" tag reads **"Fastest transit" / "Γρηγορότερο ΜΜΜ"**: it ranks public
+  transport only (a taxi is often faster and shows its own arrival time). No tags
+  when there is a single public option.
 - **Taxi:** `fareDay`/`fareNight`, `nightStart:0, nightEnd:5` (Greek night tariff
   00:00-05:00). Night fare is computed from **arrival time** (departure +
   journey), shown as "arrive ~HH:MM · night fare", with a note it's by arrival
   time. `est:true` islands add "approx / metered" wording. ATH taxi is the
-  **official flat fare** EUR 40 day / EUR 55 night (no `est`, no metered wording).
+  **official flat fare** EUR 50 day / EUR 65 night (Sep 2026), centre only. `taxiPir/taxiRaf/taxiKtel` are metered estimates (no `est`, no metered wording).
   Helpers: `taxiNow(o,d)`, logic in `optionBody`'s TAXI branch.
 - **Stop link:** island bus options carry `ll:"lat,lng"` + `startPin:true`;
   `stopLink(o)` opens a Google Maps **location pin** labelled "Αφετηρία" /
@@ -196,9 +196,9 @@ raster jaggies) + live Inter text — razor-sharp at any size.
    message / per-option notes):
    - HER **verified** — fares from Astiko KTEL price list; line 6 official
      weekday (k6.pdf, 01-08-2026) + Saturday/Sunday (s6/kur6.pdf, 01-09-2026)
-     lists encoded via `byDay`. Line 12 adds more but isn't encoded.
+     lists encoded via `byDay`. Winter = lines 6+12 merged (sheets of 01-11-2026).
    - JTR **verified** for summer (official KTEL Santorini routes page); winter
-     (Nov–Mar) is a 6-bus estimate flagged `seasons[].est` until KTEL publishes.
+     = the four runs common to the Dec 2026 sheet, flagged `seasons[].est`.
    - RHO unverified — €3 + full summer (Mon–Fri/Sat/Sun) and winter lists are
      from rhodesoldtown.gr / rodos-rhodes.com copies; rodospublictransport.gr
      could not be fetched. Summer season set May 1–Oct 15 in `seasons`.
@@ -221,13 +221,12 @@ raster jaggies) + live Inter text — razor-sharp at any size.
    dep+ride+gateWalk <= arrive-by (within a 4h window), "Leave by" = dep-walkIn;
    modes that can't make it stay as a greyed "too late" card. Sources: STASY L3
    first/last table (airport trains every 36'), Hellenic Train PDF (May 2026),
-   OASA express page (24h, journeys, stops); bus headways are 2021 secondary →
-   est. Boarding-stop picker: `RV_STOPS` (OASA stop lists for 2051/3028/5675 with
+   OASA express page (24h, journeys, stops); buses = OASA GTFS (const `OASA`). Boarding-stop picker: `RV_STOPS` (OASA stop lists for 2051/3028/5675 with
    route fraction → minutes; M3/Proastiakos station offsets, approx). Picking
    a stop shifts the departure by the offset and, for buses, shows LIVE OASA
    arrivals at that stop via `/api/stop?s=<code>` — real, because at
    intermediate stops OASA reports buses en route (unlike origin stops).
-   Next: link from the homepage.
+   Linked from the homepage (`.home-to`).
 
 ## Route map (Athens destination pages, Dec 2026)
 - `<details id="rmap">` under the destination chips; built by `renderRouteMap()` / `drawRouteMap()` in data.js. Open by default ≥900px, closed on phones.
@@ -240,3 +239,13 @@ raster jaggies) + live Inter text — razor-sharp at any size.
 - All schedule code uses `nowGR()` (data.js), never `new Date()` / `Date.now()`: visitors outside Greece must see Greek time.
 - `sitemap.xml` lastmod is now automatic: the build stamps today's date on any page whose HTML changed.
 - Start page is laid out to fit one screen (last block of site/home.css); picture size flexes with `svh`.
+
+## Timetable + calculation rules (30 Dec 2026)
+- **X95/X96/X93**: exact departures and hourly ride times in `const OASA` (data.js), generated from OASA's GTFS (data.gov.gr, feed of 18 Nov 2026, **valid only to 30 Nov 2026** — no newer feed was found on 30 Dec). Refresh when a new one appears. X93 is the temporary works routing.
+- `exact:true` = show the timetable, never the live feed, as the departure. The live feed at the airport stop is *arriving* buses; it is only shown as an extra line on the card.
+- Total = wait + ride. **Never add the walk**: it happens during the wait. `nextTwo()`/`upcomingDepartures()` skip departures you can't reach on foot.
+- A `times` list may run past midnight; once the clock wraps, the rest count as the next day. `journeyBandsWe` = weekend ride times.
+- Suburban rail from the airport to Larissa: hourly at :32, 05:32–23:32.
+- Winter islands: HER official (1 Nov 2026); CHQ from the 1–7 Jan 2027 sheet, est (KTEL changes it monthly); JTR four runs, est; RHO from rhodesoldtown.gr, est.
+- Public holidays are not modelled (decided: not now); the disclaimer says so.
+- `AIRPORTS.ATH.tickets` only feeds the build lint (prices used in prose but not on a card).

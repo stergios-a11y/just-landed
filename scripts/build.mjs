@@ -199,6 +199,7 @@ ${HOME_CSS}
   <p id="hero-description">${c.hero}</p>
 </section>
 <section class="airports" id="airports" aria-label="${c.airports}"></section>
+<a class="home-to" href="${pathFor("athens-to-airport", lang)}">${lang === "el" ? "Πας στο αεροδρόμιο Αθηνών; Πότε να φύγεις →" : "Heading to Athens Airport? See when to leave →"}</a>
 <div class="homepage-note" id="homepage-note" aria-live="polite">${c.note}</div>
 <footer class="home-footer">${credit(lang)}</footer>
 </div>
@@ -234,7 +235,7 @@ function loadAirports() {
 }
 function lintPage(page, lang, c, AIRPORTS) {
   const ap = AIRPORTS[page.code]; if (!ap) return [];
-  const blob = JSON.stringify([ap.options, ap.routes, ap.connections, page.kind === "reverse" ? ap.reverse : null]);
+  const blob = JSON.stringify([ap.options, ap.routes, ap.tickets, page.kind === "reverse" ? ap.reverse : null]);
   const norm = (v) => v.replace(",", ".").replace(/\.0+$/, "").replace(/(\.\d)0$/, "$1");
   const dataPrices = new Set((blob.match(/€\s?\d+(?:[.,]\d+)?/g) || []).map((m) => norm(m.replace(/€\s?/, ""))));
   // differences between two fares are legitimate prose ("€3.50 less")

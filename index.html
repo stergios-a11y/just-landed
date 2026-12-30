@@ -12,20 +12,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Από το αεροδρόμιο στην πόλη — Ελλάδα | Just Landed</title>
-<meta name="description" content="Πώς θα πας από το αεροδρόμιο στην πόλη σε Αθήνα, Θεσσαλονίκη, Κρήτη, Σαντορίνη και Ρόδο — ζωντανές αναχωρήσεις, τιμές, χρόνοι διαδρομής και οδηγίες με τα πόδια.">
+<meta name="description" content="Πώς θα πας από το αεροδρόμιο στην πόλη σε Αθήνα, Θεσσαλονίκη, Κρήτη, Σαντορίνη και Ρόδο — επόμενες αναχωρήσεις, τιμές, χρόνοι διαδρομής και οδηγίες με τα πόδια.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Just Landed">
 <meta property="og:locale" content="el_GR">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="Από το αεροδρόμιο στην πόλη — Ελλάδα | Just Landed">
-<meta property="og:description" content="Πώς θα πας από το αεροδρόμιο στην πόλη σε Αθήνα, Θεσσαλονίκη, Κρήτη, Σαντορίνη και Ρόδο — ζωντανές αναχωρήσεις, τιμές, χρόνοι διαδρομής και οδηγίες με τα πόδια.">
+<meta property="og:description" content="Πώς θα πας από το αεροδρόμιο στην πόλη σε Αθήνα, Θεσσαλονίκη, Κρήτη, Σαντορίνη και Ρόδο — επόμενες αναχωρήσεις, τιμές, χρόνοι διαδρομής και οδηγίες με τα πόδια.">
 <meta property="og:url" content="https://justlanded.gr/">
 <meta property="og:image" content="https://justlanded.gr/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Από το αεροδρόμιο στην πόλη — Ελλάδα | Just Landed">
-<meta name="twitter:description" content="Πώς θα πας από το αεροδρόμιο στην πόλη σε Αθήνα, Θεσσαλονίκη, Κρήτη, Σαντορίνη και Ρόδο — ζωντανές αναχωρήσεις, τιμές, χρόνοι διαδρομής και οδηγίες με τα πόδια.">
+<meta name="twitter:description" content="Πώς θα πας από το αεροδρόμιο στην πόλη σε Αθήνα, Θεσσαλονίκη, Κρήτη, Σαντορίνη και Ρόδο — επόμενες αναχωρήσεις, τιμές, χρόνοι διαδρομής και οδηγίες με τα πόδια.">
 <meta name="twitter:image" content="https://justlanded.gr/og-image.png">
 <link rel="canonical" href="https://justlanded.gr/">
 <link rel="alternate" hreflang="el" href="https://justlanded.gr/">
@@ -80,18 +80,20 @@ header{flex:none;margin-bottom:22px}
 .hero p{margin-top:9px;font-size:16px;max-width:none}
 .airports{flex:1 0 auto;grid-auto-rows:1fr;margin-top:18px;max-height:860px}
 .airport{min-height:0;padding:14px;justify-content:center}
-.landmark{width:auto;height:auto;margin-bottom:12px;--pic:clamp(64px,calc((100svh - 316px)/2 - 116px),176px)}
+.landmark{width:auto;height:auto;margin-bottom:12px;--pic:clamp(64px,calc((100svh - 346px)/2 - 116px),176px)}
 .landmark img{width:var(--pic);height:var(--pic)}
 .airport-route{margin-top:8px;font-size:16px}
 .airport-next{margin-top:9px}
 .airport-arrow{display:none}
-.homepage-note{margin-top:10px;font-size:12px}
+.home-to{align-self:center;margin-top:8px;padding:4px 10px;font:700 14px/1.3 "Inter",system-ui,sans-serif;color:var(--amber-ink);text-align:center}
+.home-to:hover{text-decoration:underline}
+.homepage-note{margin-top:4px;font-size:12px}
 .home-footer{margin-top:6px;padding-top:7px}
 .home-footer .credit{margin:0}
 @media(min-width:621px){.airports{grid-template-columns:repeat(3,minmax(0,1fr))}.home-footer .credit br{display:none}.home-footer .credit a[href^="mailto"]{margin-right:1.6em}}
 @media(min-width:1000px) and (max-height:820px){
   .airport{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto auto auto 1fr;column-gap:16px;text-align:left;justify-items:start}
-  .landmark{grid-row:1/-1;align-self:center;margin:0;--pic:clamp(84px,calc((100svh - 316px)/2 - 30px),150px)}
+  .landmark{grid-row:1/-1;align-self:center;margin:0;--pic:clamp(84px,calc((100svh - 346px)/2 - 30px),150px)}
   .airport-name{grid-area:2/2;font-size:21px}.airport-route{grid-area:3/2}.airport-next{grid-area:4/2}
 }
 @media(max-width:620px){
@@ -102,12 +104,15 @@ header{flex:none;margin-bottom:22px}
   .hero p{font-size:13px;line-height:1.35;margin-top:6px}
   .airports{margin-top:12px;gap:8px}
   .airport{padding:8px 6px}
-  .landmark{margin-bottom:7px;--pic:clamp(50px,calc((100svh - 260px)/3 - 66px),122px)}
+  .landmark{margin-bottom:7px;--pic:clamp(50px,calc((100svh - 290px)/3 - 66px),122px)}
   .airport-next{margin-top:5px;font-size:12px}
-  .homepage-note{margin-top:7px}
+  .home-to{margin-top:5px;padding:4px 0;font-size:13px;letter-spacing:-.01em}
+  .homepage-note{margin-top:2px}
   .home-footer{margin-top:4px;padding-top:4px}
   .home-footer .credit{font-size:11px;line-height:1.55}
 }
+.lang-switch a{padding:8px 3px;margin:-8px -3px}
+@media(max-width:620px) and (max-height:670px){.hero p{display:none}.hero{margin-bottom:-2px}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://justlanded.gr/#website","url":"https://justlanded.gr/","name":"Just Landed","inLanguage":"el","publisher":{"@id":"https://justlanded.gr/#org"}},{"@type":"Organization","@id":"https://justlanded.gr/#org","name":"Just Landed","url":"https://justlanded.gr/","founder":{"@type":"Person","name":"Stergios Gousios"},"logo":{"@type":"ImageObject","url":"https://justlanded.gr/just-landed-approved-logo.png"}}]}</script>
 </head>
@@ -128,6 +133,7 @@ header{flex:none;margin-bottom:22px}
   <p id="hero-description">Διάλεξε αεροδρόμιο για να δεις τους καλύτερους τρόπους να φτάσεις στην πόλη.</p>
 </section>
 <section class="airports" id="airports" aria-label="Αεροδρόμια"></section>
+<a class="home-to" href="/athens-to-airport.html">Πας στο αεροδρόμιο Αθηνών; Πότε να φύγεις →</a>
 <div class="homepage-note" id="homepage-note" aria-live="polite">«ΕΚΤ.» = εκτίμηση βάσει συχνότητας.</div>
 <footer class="home-footer"><div class="credit">Φτιαγμένο από τον Στέργιο Γούσιο · <a href="mailto:stergiosgousios@gmail.com">stergiosgousios@gmail.com</a><br>Επίσης από εμένα: <a href="https://aegeanblueprint.com/" target="_blank" rel="noopener">Aegean Blueprint</a> · <a href="https://mydiodia.gr/" target="_blank" rel="noopener">mydiodia.gr</a></div></footer>
 </div>
@@ -136,7 +142,7 @@ header{flex:none;margin-bottom:22px}
 const COPY={
   el:{
     title:"Από το αεροδρόμιο στην πόλη — Ελλάδα | Just Landed",
-    description:"Πώς θα πας από το αεροδρόμιο στην πόλη σε Αθήνα, Θεσσαλονίκη, Κρήτη, Σαντορίνη και Ρόδο — ζωντανές αναχωρήσεις, τιμές, χρόνοι διαδρομής και οδηγίες με τα πόδια.",
+    description:"Πώς θα πας από το αεροδρόμιο στην πόλη σε Αθήνα, Θεσσαλονίκη, Κρήτη, Σαντορίνη και Ρόδο — επόμενες αναχωρήσεις, τιμές, χρόνοι διαδρομής και οδηγίες με τα πόδια.",
     homeLabel:"Αρχική σελίδα Just Landed",logoAlt:"JUST LANDED — Από το αεροδρόμιο στην πόλη",languageLabel:"Επιλογή γλώσσας",
     eyebrow:"ΑΠΟ ΤΟ ΑΕΡΟΔΡΟΜΙΟ ΣΤΗΝ ΠΟΛΗ",heading:"ΠΟΥ ΠΡΟΣΓΕΙΩΘΗΚΕΣ;",hero:"Διάλεξε αεροδρόμιο για να δεις τους καλύτερους τρόπους να φτάσεις στην πόλη.",
     airports:"Αεροδρόμια",note:"«ΕΚΤ.» = εκτίμηση βάσει συχνότητας.",
@@ -146,7 +152,7 @@ const COPY={
   },
   en:{
     title:"Airport to city — Greece | Just Landed",
-    description:"How to get from the airport into town in Athens, Thessaloniki, Crete, Santorini and Rhodes — live departures, fares, journey times and walking directions.",
+    description:"How to get from the airport into town in Athens, Thessaloniki, Crete, Santorini and Rhodes — next departures, fares, journey times and walking directions.",
     homeLabel:"Just Landed home",logoAlt:"JUST LANDED — Airport to City",languageLabel:"Language",
     eyebrow:"FROM THE AIRPORT INTO TOWN",heading:"WHERE DID YOU LAND?",hero:"Choose your airport to see the best ways into town.",
     airports:"Airports",note:"“EST” = estimated from how often the service runs.",
@@ -203,7 +209,7 @@ function nextLabel(code){
   if(!r||r.closed) return `<span class="estimate">${transportIcon(r&&r.o&&r.o.mode)} ${t.noService}</span>`;
 
   const mins=Math.max(0,Math.round(r.until));
-  const prefix=r.isLive?`<span class="live"><i class="live-dot"></i>${t.live}</span>&nbsp;·&nbsp;`:(r.o&&r.o.est?`<span class="estimate">${t.estimate} ·&nbsp;</span>`:"");
+  const prefix=r.isLive?`<span class="live"><i class="live-dot"></i>${t.live}</span>&nbsp;·&nbsp;`:(r.o&&isEstimateAt(r.o,r.depDate||nowGR())?`<span class="estimate">${t.estimate} ·&nbsp;</span>`:"");
   let when;
   if(mins<=0) when=t.now;
   else if(mins>60){

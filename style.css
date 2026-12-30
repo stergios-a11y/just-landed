@@ -216,7 +216,7 @@ html[lang="el"] .taxi-card::after{content:"ΤΑΞΙ · ΠΟΡΤΑ-ΠΟΡΤΑ"}
 .alt-row .an{flex:1;min-width:0}
 .alt-row .an b{font-size:14px;font-weight:700}
 .alt-row .an>span{display:block;color:var(--muted);font:700 11px/1.3 "JetBrains Mono",monospace;margin-top:2px}
-.alt-row .ap{color:var(--amber);font:700 13px/1 "JetBrains Mono",monospace;white-space:nowrap}
+.alt-row .ap{color:var(--amber-ink);font:700 13px/1 "JetBrains Mono",monospace;white-space:nowrap}
 .alt-live{color:var(--green)}
 
 /* alternatives: tap a row to expand full detail */
@@ -310,7 +310,7 @@ html[lang="el"] .taxi-card::after{content:"ΤΑΞΙ · ΠΟΡΤΑ-ΠΟΡΤΑ"}
 .hero .clock{display:inline-block;font:800 32px/1 "JetBrains Mono",monospace;color:var(--ink);letter-spacing:.01em;border:0;padding:0;border-radius:0}
 .hero .clock.closed{color:var(--muted)}
 .hero .hdiv{align-self:center;width:1px;height:26px;background:var(--line)}
-.hero .hfare{font:800 27px/1 "JetBrains Mono",monospace;color:var(--amber);letter-spacing:.01em}
+.hero .hfare{font:800 27px/1 "JetBrains Mono",monospace;color:var(--amber-ink);letter-spacing:.01em}
 .meta{display:flex;align-items:center;gap:11px;margin-top:8px}
 .meta .in{font:700 12px/1 "JetBrains Mono",monospace;color:var(--amber-ink)}
 .meta .in.wait{color:var(--muted)}
@@ -322,7 +322,7 @@ html[lang="el"] .taxi-card::after{content:"ΤΑΞΙ · ΠΟΡΤΑ-ΠΟΡΤΑ"}
 .sic svg{width:15px;height:15px;fill:currentColor}
 .stx{flex:1;min-width:0;font-size:13.5px;line-height:1.4;color:var(--muted);align-self:center}
 .stx b{color:var(--ink);font-weight:700}
-.stepdir{flex:0 0 auto;align-self:center;font:700 11px/1 "Inter",system-ui,sans-serif;letter-spacing:.05em;color:var(--amber-ink);text-decoration:none;white-space:nowrap}
+.stepdir{flex:0 0 auto;align-self:center;padding:12px 0 12px 8px;margin:-6px 0;font:700 12px/1 "Inter",system-ui,sans-serif;letter-spacing:.05em;color:var(--amber-ink);text-decoration:none;white-space:nowrap}
 .stepdir:hover,.stepdir:focus-visible{text-decoration:underline;outline:none}
 
 /* v34 — fastest/cheapest tag on the right of the route line */
@@ -455,3 +455,8 @@ html[lang="el"] .taxi-card::after{content:"ΤΑΞΙ · ΠΟΡΤΑ-ΠΟΡΤΑ"}
 .credit a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
 .credit a:hover{color:var(--ink)}
 .home-footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line)}
+
+.saver{margin-top:10px;font:600 13px/1.45 "Inter",system-ui,sans-serif;color:var(--green-ink)}
+.live-note .live{margin-right:6px}
+.backlink,.credit a{display:inline-block;padding:6px 0}
+.lang-switch a{padding:8px 3px;margin:-8px -3px}
